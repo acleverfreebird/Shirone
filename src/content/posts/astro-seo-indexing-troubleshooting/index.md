@@ -2,11 +2,16 @@
 title: "Astro 博客文章不被收录怎么办？从页面、Sitemap 到 Search Console 的排查清单"
 published: 2026-07-24
 description: "面向 Astro、Mizuki、Fuwari 等静态博客的搜索引擎收录排查指南，按页面访问、robots.txt、sitemap、canonical、Search Console、Bing Webmaster Tools 和 IndexNow 逐步定位问题。"
+image: './images/cover.png'
 tags: ["Astro", "SEO", "Search Console", "Bing", "Sitemap", "故障排查"]
 category: "SEO优化"
 draft: false
 lang: "zh-CN"
 ---
+
+![Astro 博客 SEO 收录排查：放大镜、清单与火箭](./images/cover.png)
+
+*图：文章不被收录时，逐项排查（AI 生成插图）*
 
 维护独立博客经常会碰到一个郁闷的情况：文章发出去好几天了，链接自己点开完全正常，但在 Google 或 Bing 里怎么搜都找不到。
 

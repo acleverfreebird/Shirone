@@ -5,6 +5,8 @@ description: "以 Mizuki / Astro 博客为例，整理一套可落地的 Codex C
 image: ""
 tags: ["Codex CLI", "Astro", "AI编程", "博客建设", "开发工作流"]
 category: "技术教程"
+series: 'Codex CLI'
+seriesOrder: 3
 draft: false
 lang: "zh-CN"
 permalink: "codex-cli-astro-blog-workflow"

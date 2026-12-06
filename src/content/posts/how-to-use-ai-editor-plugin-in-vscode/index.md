@@ -2,6 +2,7 @@
 title: "如何在 VSCode 中使用 AI 编辑插件"
 published: 2026-06-06
 description: "介绍如何在 VSCode 中使用 AI 编辑插件，并推荐 ZooCode 作为 AI 编程助手；文中包含安装思路、使用场景、配置建议，以及 ZooCode 使用教程入口。"
+image: './images/cover.png'
 permalink: "how-to-use-ai-editor-plugin-in-vscode"
 tags: ["VSCode", "AI编辑插件", "ZooCode", "AI编程", "开发工具"]
 category: "技术教程"
@@ -9,6 +10,10 @@ draft: false
 lang: "zh-CN"
 author: "FreeBird"
 ---
+
+![VSCode 中的 AI 编辑插件与代码补全](./images/cover.png)
+
+*图：AI 补全建议出现在光标旁边（AI 生成插图）*
 
 # 如何在 VSCode 中使用 AI 编辑插件
 

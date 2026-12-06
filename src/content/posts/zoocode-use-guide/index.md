@@ -3,6 +3,7 @@ title: "ZooCode 使用指南：安装、配置与快速上手"
 published: 2026-06-02
 updated: 2026-06-06
 description: "ZooCode 使用指南：从 VS Code 扩展安装、侧边栏布局调整，到 OpenAI Compatible 提供商、BIRD API 地址与 API Key 配置，再到模型选择和测试对话，帮助你快速完成 AI 编程助手的基础配置。"
+image: './images/cover.png'
 tags: ["ZooCode", "VSCode", "AI编程", "BIRD API", "OpenAI Compatible"]
 category: "技术教程"
 draft: false
@@ -21,6 +22,10 @@ readingTime: 6
 permalink: "zoocode-use-guide"
 author: "FreeBird"
 ---
+
+![ZooCode AI 编程助手](./images/cover.png)
+
+*图：ZooCode，住在 VS Code 侧边栏里的 AI 助手（AI 生成插图）*
 
 # ZooCode 使用指南：安装、配置与快速上手
 

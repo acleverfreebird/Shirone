@@ -5,6 +5,8 @@ description: "从会用到用好 Codex CLI：详解 AGENTS.md 项目指令、沙
 image: ""
 tags: ["Codex CLI", "AGENTS.md", "AI编程", "开发工作流", "OpenAI"]
 category: "技术教程"
+series: 'Codex CLI'
+seriesOrder: 2
 draft: false
 lang: "zh-CN"
 permalink: "codex-cli-advanced-workflow"

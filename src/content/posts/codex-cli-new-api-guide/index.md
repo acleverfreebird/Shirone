@@ -5,6 +5,8 @@ description: "基于 New API 官方 Codex CLI 教程整理的完整上手指南�
 image: ""
 tags: ["Codex CLI", "New API", "AI编程", "OpenAI", "终端工具"]
 category: "技术教程"
+series: 'Codex CLI'
+seriesOrder: 1
 draft: false
 lang: "zh-CN"
 permalink: "codex-cli-new-api-guide"

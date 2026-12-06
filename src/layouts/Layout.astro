@@ -129,6 +129,11 @@ if (title) {
 	pageTitle = `${siteConfig.title} - ${siteConfig.subtitle}`;
 }
 
+// 自定义（SEO）：页面未提供 description 时用站点描述兜底，避免首页 meta description 只是标题重复。
+const metaDescription =
+	description ||
+	"freebird2913 的个人博客：Linux 与 Arch Linux 教程、AI 编程工具实测、Astro 博客建设记录，还有一个高中生开发者的折腾日常。";
+
 const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 
@@ -150,13 +155,13 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<link rel="canonical" href={canonicalUrl} />
 
 		<meta charset="UTF-8" />
-		<meta name="description" content={description || pageTitle}>
+		<meta name="description" content={metaDescription}>
 		<meta name="author" content={profileConfig.name}>
 
 		<meta property="og:site_name" content={siteConfig.title}>
 		<meta property="og:url" content={canonicalUrl}>
 		<meta property="og:title" content={pageTitle}>
-		<meta property="og:description" content={description || pageTitle}>
+		<meta property="og:description" content={metaDescription}>
 		{absoluteOgImage && <meta property="og:image" content={absoluteOgImage} />}
 		{setOGTypeArticle ? (
 			<meta property="og:type" content="article" />
@@ -167,7 +172,7 @@ const defaultSchemeStyle = createDefaultSchemeStyle();
 		<meta name="twitter:card" content={absoluteOgImage ? "summary_large_image" : "summary"}>
 		<meta property="twitter:url" content={canonicalUrl}>
 		<meta name="twitter:title" content={pageTitle}>
-		<meta name="twitter:description" content={description || pageTitle}>
+		<meta name="twitter:description" content={metaDescription}>
 		{absoluteOgImage && <meta name="twitter:image" content={absoluteOgImage} />}
 
 		<meta name="viewport" content="width=device-width" />

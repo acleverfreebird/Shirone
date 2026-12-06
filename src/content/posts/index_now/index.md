@@ -2,11 +2,16 @@
 title: "使用 IndexNow API 自动推送网站更新到搜索引擎"
 published: 2026-02-21
 description: "详解如何使用 Python 脚本配合 IndexNow API 自动推送网站更新到 Bing 等搜索引擎，包括密钥申请、站点地图解析、批量推送等完整实现流程。"
+image: './images/cover.png'
 tags: ["SEO", "IndexNow", "Python", "Bing", "搜索引擎优化"]
 category: "技术教程"
 draft: false
 lang: "zh-CN"
 ---
+
+![IndexNow 把新页面推送给搜索引擎](./images/cover.png)
+
+*图：新页面发布后，第一时间推送给搜索引擎（AI 生成插图）*
 
 对于运营网站的朋友来说，最头疼的事情之一就是：辛辛苦苦写了一篇新文章，搜索引擎却迟迟不来收录。**IndexNow** 正是为了解决这个问题而生——它让你可以主动告诉搜索引擎"我的网站有更新了，快来抓取吧"。
 

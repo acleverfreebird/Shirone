@@ -6,6 +6,8 @@ image: ''
 permalink: 'vscode-installation-arch-linux'
 tags: ['ArchLinux', 'VSCode', 'Code-OSS', 'VSCodium', '开发环境']
 category: '技术教程'
+series: 'Arch Linux 开发环境'
+seriesOrder: 1
 draft: false
 lang: 'zh-CN'
 ---

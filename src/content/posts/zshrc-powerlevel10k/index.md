@@ -6,6 +6,8 @@ description: '上一篇把 Zsh 装上了，这一篇写配置文件本身：主�
 image: './images/p10k-prompt.png'
 tags: ['Zsh', 'Powerlevel10k', '终端', 'Oh My Zsh', 'WSL']
 category: '技术教程'
+series: 'Zsh 终端配置'
+seriesOrder: 2
 draft: false
 lang: 'zh-CN'
 excerpt: 'Zsh 装好只是能用，顺不顺手看 .zshrc。这篇把配置文件掰开写：Powerlevel10k 主题怎么配、插件装哪几个、历史记录三行设置，最后给一份完整可抄的版本。'

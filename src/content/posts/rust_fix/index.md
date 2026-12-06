@@ -1,7 +1,7 @@
 ---
 title: "Rust 1.93.1 发布：三个 Bug 修了，建议赶紧升级"
 published: 2026-02-27
-description: "Rust 1.93.1 发布：修复三个关键问题，提升开发体验"
+description: 'Rust 1.93.1 发布：修复 1.93.0 的三个坑——rustfmt 崩溃（ICE）、Clippy panicking_unwrap 误报、wasm32-wasip2 文件描述符泄漏。用 rustup update stable 即可无痛升级，建议尽快更新。'
 tags: ["Rust", "编译器"]
 category: "技术教程"
 draft: false

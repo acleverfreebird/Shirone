@@ -1,11 +1,13 @@
 ---
-title: '给 WSL 装上 Zsh：从默认的 Bash 换到顺手的终端'
+title: 'WSL Zsh 安装教程：从默认 Bash 换到 Oh My Zsh + 插件'
 author: 'freebird2913'
 published: 2026-11-21
 description: 'WSL 装好之后，默认的 Bash 能用，但不好用。这篇从安装 Zsh、设为默认 shell 开始，一步步装上 Oh My Zsh、自动建议和语法高亮两个救命插件，再讲清 WSL 特有的几个坑：chsh 不生效、字体要装在 Windows 那边、配置文件千万别用 Windows 编辑器改。'
 image: './images/zsh-prompt.png'
 tags: ['WSL', 'Zsh', 'Linux', '终端']
 category: '技术教程'
+series: 'Zsh 终端配置'
+seriesOrder: 1
 draft: false
 lang: 'zh-CN'
 excerpt: 'WSL 装好之后，默认的 Bash 能用，但不好用。这篇从安装 Zsh 开始，装上 Oh My Zsh 和两个救命插件，再讲清 WSL 特有的几个坑：chsh 不生效、字体装在 Windows 那边、配置文件别用 Windows 编辑器改。'

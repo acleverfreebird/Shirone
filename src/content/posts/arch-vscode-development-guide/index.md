@@ -7,6 +7,8 @@ image: ''
 permalink: 'arch-vscode-development-guide'
 tags: ['ArchLinux', 'VSCode', '开发环境', 'Linux', '编辑器']
 category: '技术教程'
+series: 'Arch Linux 开发环境'
+seriesOrder: 2
 draft: false
 lang: 'zh-CN'
 ---

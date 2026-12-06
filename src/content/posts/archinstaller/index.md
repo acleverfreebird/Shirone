@@ -5,6 +5,8 @@ description: 'ArchLinux完整安装教程2025：从零开始安装Arch系统的�
 image: ''
 tags: ['ArchLinux', 'Linux安装', 'Btrfs', 'GRUB', '系统配置']
 category: 'Linux'
+series: 'ArchLinux安装系列'
+seriesOrder: 1
 draft: false
 lang: 'zh-CN'
 ---
