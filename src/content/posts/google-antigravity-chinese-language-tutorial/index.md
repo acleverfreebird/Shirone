@@ -1,5 +1,5 @@
 ---
-title: 'Google Antigravity（反重力）设置中文教程：界面汉化 + 智能体中文回复'
+title: 'Antigravity（反重力）设置中文教程'
 author: 'freebird2913'
 published: 2026-12-20
 description: 'Gemini 4 大火之后，Google Antigravity（反重力）成了很多人装的 AI 编程工具，但它默认全英文界面，智能体还时不时回英文。这篇教程分两层讲清 Antigravity 设置中文的方法：用 ~/.gemini/GEMINI.md 全局规则让智能体默认中文回复，再给 IDE 版和独立桌面端分别做界面汉化，附切回英文和升级失效的处理办法。'
