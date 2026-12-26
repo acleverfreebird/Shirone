@@ -16,7 +16,7 @@ sourceLink: "https://www.newapi.ai/zh/docs/apps/codex-cli"
 
 > 如果你需要一个稳定的 AI API 提供平台，可以尝试由我运行并维护的 **BIRD API**。
 >
-> 👉 [AI LLM](https://llmai.freebird2913.tech)
+> [AI LLM](https://llmai.freebird2913.tech)
 >
 > 如果它对你有帮助，也欢迎支持一下。
 
@@ -30,7 +30,7 @@ sourceLink: "https://www.newapi.ai/zh/docs/apps/codex-cli"
 
 ## 一、Codex CLI 是什么？
 
-**Codex CLI** 是 OpenAI 提供的终端式 AI 编程助手。它运行在你的本地开发环境中，可以在命令行里和你对话，并协助完成代码阅读、代码修改、补丁生成、命令执行、测试运行等任务。
+**Codex CLI** 是 OpenAI 推出的终端 AI 编程助手。它跑在本地环境里，可以直接在命令行对话，帮你读代码、改文件、生成补丁、执行命令和跑测试。
 
 和普通聊天机器人不同，Codex CLI 更偏向“工具驱动”的编码代理：
 
@@ -378,7 +378,7 @@ codex
 
 ## 八、权限模式怎么选？
 
-Codex CLI 的一个核心优势是权限可控。常见思路如下：
+Codex CLI 的好处之一是权限可以按需控制。常见思路如下：
 
 | 场景                   | 建议权限       |
 | ---------------------- | -------------- |
@@ -482,7 +482,7 @@ sudo dnf groupinstall "Development Tools"
 
 ## 十一、安全建议
 
-Codex CLI 很适合提高开发效率，但它毕竟可以读写文件、执行命令，因此使用时要注意安全边界：
+Codex CLI 能直接读写文件、执行命令，平时用的时候注意这几条边界：
 
 - 不要在不可信项目中开启过高权限；
 - 不要把 API Key 写入代码仓库；

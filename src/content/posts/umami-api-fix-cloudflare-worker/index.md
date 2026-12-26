@@ -1,13 +1,13 @@
 ---
 title: '修复Umami统计数据显示问题 - 适配新版API响应格式'
 published: 2025-11-15
-description: '详细记录修复Cloudflare Worker中Umami统计代理脚本的过程，解决数据一直显示为0的问题。深入分析Umami API响应格式变化，从旧版的嵌套对象结构到新版的扁平化数据结构，提供完整的问题诊断、修复方案和代码优化建议，帮助开发者快速适配Umami API更新。'
+description: '记录修复 Cloudflare Worker 中 Umami 统计代理脚本的过程：旧版嵌套对象响应变为新版扁平结构后，数据一直显示为 0 的排查与适配。'
 image: ''
 tags: ['Umami', 'Cloudflare Worker', 'API', '故障排查', 'Bug修复']
 category: '技术教程'
 draft: false
 lang: 'zh-CN'
-excerpt: '记录修复Cloudflare Worker中Umami统计代理的完整过程，解决新版API响应格式变化导致的数据显示问题。'
+excerpt: '记录修复 Cloudflare Worker 中 Umami 统计代理的过程，解决新版 API 响应格式变化导致的归零问题。'
 keywords: ['Umami', 'Cloudflare Worker', 'API修复', '数据格式', '故障排查', 'Bug修复']
 readingTime: 8
 series: 'Web开发'
@@ -18,9 +18,9 @@ seriesOrder: 2
 
 ---
 
-## 🐛 问题现象
+## 问题现象
 
-在使用Cloudflare Worker代理Umami统计API时，突然发现网站的浏览量和访客数一直显示为0：
+用 Cloudflare Worker 代理 Umami 统计 API 时，发现网站的浏览量和访客数一直显示为 0：
 
 ```json
 {
@@ -34,32 +34,23 @@ seriesOrder: 2
 }
 ```
 
-这显然不正常，因为网站实际上有大量的访问数据。
+这明显不对，后台里其实有不少访问记录。
 
 ---
 
-## 🔍 问题诊断
+## 问题诊断
 
 ### 初步排查
 
-首先检查了几个常见问题：
+先过了一遍基础配置，API Token、网站 ID、Worker 部署状态和 CORS 配置都正常。那问题大概率出在响应数据的解析上。
 
-1. ✅ **API Token配置正确**
-2. ✅ **网站ID正确**
-3. ✅ **Worker部署成功**
-4. ✅ **CORS配置正常**
+### 排查结果
 
-既然基础配置都没问题，那问题很可能出在数据解析上。
-
-### 深入分析
-
-通过添加调试代码，我发现Umami API确实返回了数据，但Worker脚本无法正确提取。查看Umami官方文档后发现：
-
-**Umami API响应格式已经更新！**
+加了调试日志后发现，Umami API 确实返回了数据，只是 Worker 脚本没有提取到。翻了一下 Umami 文档，发现 API 的响应格式变了。
 
 ---
 
-## 📊 API格式变化对比
+## API 格式变化对比
 
 ### 旧版格式（嵌套对象）
 
@@ -99,14 +90,11 @@ seriesOrder: 2
 }
 ```
 
-**关键变化：**
-- ❌ 旧版：数据包装在 `value` 字段中
-- ✅ 新版：数据直接作为顶层字段
-- ➕ 新增：`comparison` 对比数据
+改动就三处：旧版把数值包在 `value` 字段里，新版直接放在顶层字段，另外多了 `comparison` 对比数据。
 
 ---
 
-## 🔧 修复方案
+## 修复方案
 
 ### 问题代码
 
@@ -140,7 +128,7 @@ const result = {
 
 ---
 
-## 📝 完整修复步骤
+## 完整修复步骤
 
 ### 1. 修复总浏览量API
 
@@ -294,9 +282,9 @@ async function setCache(cacheKey, data, ttlSeconds) {
 
 ---
 
-## ✅ 修复效果
+## 修复效果
 
-修复后，API返回正常数据：
+修复后，API 返回正常数据：
 
 ```json
 {
@@ -310,58 +298,26 @@ async function setCache(cacheKey, data, ttlSeconds) {
 }
 ```
 
-网站上的统计数据也正常显示了！
+网站上的统计数据也恢复正常了。
 
 ---
 
-## 🎯 关键改进点
+## 主要改动
 
-### 1. API格式适配
-- ✅ 移除了对 `.value` 字段的依赖
-- ✅ 直接从顶层获取数据
-- ✅ 保持向后兼容性
-
-### 2. 时间范围优化
-- ✅ 从"最近30天"改为"所有时间"
-- ✅ 显示完整的历史统计数据
-
-### 3. 缓存升级
-- ✅ 从内存Map升级到Cache API
-- ✅ 更持久、更高效
-- ✅ 支持边缘缓存
-
-### 4. 错误处理增强
-- ✅ 添加详细的错误信息
-- ✅ 包含HTTP状态码和响应文本
-- ✅ 便于问题诊断
+除了把 `.value` 改成直接读取顶层字段之外，这次还顺手做了三处调整：把时间范围从“最近 30 天”改成“所有时间”（从 `2020-01-01` 起），把内存 `Map` 缓存换成了 Cloudflare 的 Cache API（边缘节点之间能共享），并在 `!response.ok` 时带上状态码和响应文本方便后续排查。
 
 ---
 
-## 💡 经验总结
+## 排查思路
 
-### 遇到API数据异常时的排查思路
+遇到这类统计突然归零的问题，基本按这几步查下来很快能定位：
 
-1. **确认基础配置**
-   - API Token是否正确
-   - 端点URL是否正确
-   - 权限是否充足
+1. 先核对 Token、接口 URL 和权限。
+2. 打印原始响应体，对照官方文档看字段结构是不是变了。
+3. 检查字段访问路径、数据类型和空值兜底。
+4. 清缓存重新部署，把每个端点再请求一遍。
 
-2. **检查API响应**
-   - 添加调试日志
-   - 查看原始响应数据
-   - 对比API文档
-
-3. **验证数据解析**
-   - 检查字段访问路径
-   - 确认数据类型
-   - 处理边界情况
-
-4. **测试修复效果**
-   - 清除缓存
-   - 重新部署
-   - 验证各个端点
-
-### 最佳实践建议
+### 顺手加的几条写法建议
 
 1. **版本兼容性**
    ```javascript
@@ -393,7 +349,7 @@ async function setCache(cacheKey, data, ttlSeconds) {
 
 ---
 
-## 🔗 相关资源
+## 相关资源
 
 - [Umami API文档](https://umami.is/docs/api)
 - [Cloudflare Workers文档](https://developers.cloudflare.com/workers/)
@@ -401,6 +357,6 @@ async function setCache(cacheKey, data, ttlSeconds) {
 
 ---
 
-## 📌 小结
+## 小结
 
 第三方或自托管服务升级后，接口字段常常会在不报错的情况下直接改结构。写中间层 Worker 代理时，最好在解析处同时兼容新旧两种字段格式（例如 `data.pageviews?.value ?? data.pageviews ?? 0`），并在返回空值时保留状态检查，避免把错误的 `0` 写进长效缓存里。

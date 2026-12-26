@@ -2,13 +2,13 @@
 title: '如何使用Python Flask模块'
 author: 'freebird2913'
 published: 2025-09-07T04:10:28.635Z
-description: 'Python Flask框架完整入门教程：从零开始学习Flask Web开发，详细讲解框架安装配置、第一个应用创建、路由系统设计、动态URL参数、HTTP方法处理、Jinja2模板渲染、静态文件管理、表单处理等核心功能，配合实战代码示例，帮助Python开发者快速上手轻量级Web应用开发。'
+description: '记录 Python Flask 的基础用法：安装、最小应用、动态路由、HTTP 方法、Jinja2 模板渲染和静态文件目录。'
 image: ''
 tags: ['Python', 'Flask', 'Web开发', 'Web框架', 'Jinja2']
 category: 'Web开发'
 draft: false
 lang: 'zh-CN'
-excerpt: '本文将带你从零开始学习Python Flask框架，包括安装、第一个应用、路由、模板渲染和静态文件，助你快速入门Web开发。'
+excerpt: '介绍 Flask 的安装、第一个应用、路由、模板渲染和静态文件用法。'
 keywords: ['Python', 'Flask', 'Web框架', 'Flask入门', 'Web应用']
 readingTime: 15
 series: 'Web开发入门'
@@ -21,7 +21,7 @@ Flask 是一个很轻量的 Python Web 框架，默认只保留了核心的路�
 
 ## 2. 安装Flask
 
-使用pip安装Flask非常简单：
+用 pip 安装：
 
 ```bash
 pip install Flask
@@ -50,7 +50,7 @@ if __name__ == '__main__':
 python app.py
 ```
 
-在浏览器中访问 `http://127.0.0.1:5000/`，你将看到 "Hello, World!"。
+在浏览器中访问 `http://127.0.0.1:5000/`，就能看到 "Hello, World!"。
 
 ## 4. 路由和视图函数
 

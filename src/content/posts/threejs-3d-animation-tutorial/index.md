@@ -1,13 +1,13 @@
 ---
 title: 'Three.js 入门指南：从零开始绘制3D动画'
 published: 2026-05-04
-description: '详细介绍如何使用 Three.js 创建3D动画，涵盖场景搭建、几何体创建、材质光照、动画循环等核心概念，配合完整可运行的示例代码，带你从零开始掌握 Three.js 3D 开发。'
+description: '用 Three.js 搭场景、加几何体和光照、写动画循环，最后拼出一个能拖动视角的 3D 彩色星系示例。'
 image: ''
 tags: ['Three.js', '3D动画', 'WebGL', '前端开发', 'JavaScript', '图形学']
 category: '技术教程'
 draft: false
 lang: 'zh-CN'
-excerpt: 'Three.js 是 Web 端最流行的 3D 渲染库之一。本文将用最通俗易懂的方式，带你从场景搭建到动画实现，完整掌握 Three.js 3D 动画的开发流程。'
+excerpt: '从场景、相机、渲染器讲起，一步步加上材质、光照、粒子和轨道控制，最后拼出一个可交互的 3D 星系动画。'
 keywords: ['Three.js教程', '3D动画', 'WebGL', '前端3D', 'JavaScript 3D', 'Three.js入门']
 readingTime: 18
 series: '前端图形学'
@@ -20,16 +20,11 @@ seriesOrder: 1
 
 ## Three.js 是什么
 
-**Three.js** 是一个基于 JavaScript 的 3D 图形库，它：
-
-- **简化 WebGL**：封装了复杂的 WebGL 底层 API
-- **跨平台**：在所有支持 WebGL 的浏览器上运行
-- **功能丰富**：提供场景、相机、光照、材质、几何体等完整 3D 开发能力
-- **社区活跃**：拥有大量插件、示例和丰富的生态资源
+**Three.js** 是一个基于 JavaScript 的 3D 图形库，它把复杂的 WebGL 底层 API 封装成更容易上手的对象，只要浏览器支持 WebGL 就能直接跑。场景、相机、光照、材质、几何体这些常用模块都内置好了，生态里的插件和现成示例也很多。
 
 ### 核心概念
 
-在开始之前，需要理解 Three.js 的四个核心组件：
+写代码前，先记住这四个基本对象：
 
 | 组件 | 说明 |
 |---|---|
@@ -38,7 +33,7 @@ seriesOrder: 1
 | **Renderer（渲染器）** | 负责将场景渲染到 HTML 画布上 |
 | **Mesh（网格）** | 由几何体 + 材质组成，是场景中的可见物体 |
 
-它们的关系可以理解为：**相机**对着**场景**拍照，**渲染器**把照片显示在屏幕上。
+它们的关系很简单：相机对着场景拍照，渲染器把照片画到屏幕上。
 
 ## 准备工作
 
@@ -50,7 +45,7 @@ seriesOrder: 1
 
 ### 引入 Three.js
 
-Three.js 可以通过 CDN、npm 或 ES Module 方式引入。本文使用 ES Module 方式，在 HTML 文件中直接引用：
+Three.js 可以通过 CDN、npm 或 ES Module 引入。下面用 ES Module，在 HTML 文件里直接引用：
 
 ```html
 <!DOCTYPE html>
@@ -77,7 +72,7 @@ Three.js 可以通过 CDN、npm 或 ES Module 方式引入。本文使用 ES Mod
 </html>
 ```
 
-> `importmap` 是浏览器原生支持的模块映射机制，可以让我们在浏览器中直接使用 `import` 语法加载 Three.js。
+> `importmap` 是浏览器原生支持的模块映射机制，可以直接在浏览器里用 `import` 加载 Three.js。
 
 ## 创建第一个3D场景
 
@@ -140,11 +135,11 @@ function animate() {
 animate();
 ```
 
-此时打开 HTML 文件，你就能看到一个自动旋转的蓝色立方体了！
+打开 HTML 文件，就能看到一个自动旋转的蓝色立方体。
 
 ## 更多几何体
 
-Three.js 内置了丰富的几何体类型：
+Three.js 内置了不少常用几何体：
 
 ```javascript
 // 球体
@@ -228,7 +223,7 @@ spotLight.position.set(0, 5, 0);
 scene.add(spotLight);
 ```
 
-## 创建炫酷动画
+## 动起来：动画、粒子和交互
 
 ### 组合动画效果
 
@@ -285,7 +280,7 @@ function animate() {
 }
 ```
 
-### 轨道控制 - 交互式观察
+### 用 OrbitControls 拖动视角
 
 在 HTML 的 importmap 中添加：
 
@@ -472,13 +467,13 @@ function animate() {
 
 ### 性能优化技巧
 
-1. **控制几何体精度**：球体的分段数 32x32 通常已足够
-2. **合并几何体**：大量相同物体使用 `BufferGeometryUtils.mergeGeometries`
-3. **关闭阴影**：不需要阴影时设置 `renderer.shadowMap.enabled = false`
-4. **降低像素比**：`renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`
-5. **使用 LOD**：根据距离切换不同精度的模型
+1. 控制几何体精度：球体分段数 32x32 一般就够用了
+2. 合并几何体：大量相同物体用 `BufferGeometryUtils.mergeGeometries`
+3. 关闭阴影：不需要阴影时设 `renderer.shadowMap.enabled = false`
+4. 限制像素比：`renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`
+5. 使用 LOD：按距离切换不同精度的模型
 
-## 常见问题与解决方案
+## 常见问题
 
 ### 物体不显示
 

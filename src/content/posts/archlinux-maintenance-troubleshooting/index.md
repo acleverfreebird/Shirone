@@ -1,13 +1,13 @@
 ---
 title: 'Arch Linux 日常维护与故障修复完全指南'
 published: 2026-08-10
-description: 'ArchLinux日常维护与故障修复完全指南：涵盖pacman更新与清理、系统健康检查、数据库锁定与keyring错误修复、内核升级黑屏处理、GRUB引导修复、AUR包维护等实用内容，帮助新手从安装完成过渡到稳定日常使用。'
+description: '记录 Arch Linux 日常维护和常见故障处理：pacman 更新与缓存清理、日志检查、数据库锁定、keyring 签名报错、内核回退、GRUB 修复和 AUR 维护。'
 image: './00-cover-arch-maintenance.jpg'
 tags: ['ArchLinux', 'pacman', '系统维护', '故障排查', 'GRUB', 'AUR']
 category: 'Linux'
 draft: false
 lang: 'zh-CN'
-excerpt: '从 pacman 正确更新、日志与磁盘健康检查，到 keyring、内核和 GRUB 故障修复，一篇建立 Arch Linux 日常维护习惯的入门手册。'
+excerpt: '从 pacman 正确更新、日志与磁盘检查，到 keyring、内核和 GRUB 修复，整理一份 Arch Linux 日常维护备忘。'
 keywords: ['Arch Linux维护', 'pacman故障修复', 'Arch Linux黑屏', 'GRUB修复', 'AUR维护', 'Arch Linux新手']
 readingTime: 18
 series: 'ArchLinux安装系列'
@@ -20,23 +20,23 @@ seriesOrder: 3
 
 ---
 
-## 前言：Arch 维护的三条铁律
+## 平时要注意的三件事
 
 ![Arch Linux 官方 Logo](./02-arch-linux-logo.jpg)
 
-1. **不要盲目更新，也不要半年不更**：建议每周或每两周进行一次系统更新，更新前先浏览 Arch 官网新闻。
-2. **拒绝部分升级（Partial Upgrade）**：永远使用完整系统升级，不要在更新软件列表后只升级单个包。
-3. **出事先看日志，常备 Live USB**：遇到问题不要慌，Live USB + `arch-chroot` 是你的终极后盾。
+1. 建议一两周更新一次，别拖半年再更；大更新前先扫一眼 Arch 官网新闻。
+2. 始终做完整系统升级，别只刷数据库然后单独升级某个包（Partial Upgrade）。
+3. 出事先看日志，手边常备一个 Live USB，真挂了还能进 `arch-chroot` 救回来。
 
-![Arch Linux 的稳定，三分靠安装，七分靠维护](./03-maintenance-rules.jpg)
+![Arch Linux 日常维护](./03-maintenance-rules.jpg)
 
 ---
 
 ## 一、日常更新与 pacman 基本功
 
-![pacman——Arch 的包管理核心](./04-pacman-core.jpg)
+![pacman 包管理器](./04-pacman-core.jpg)
 
-### 1. 唯一推荐的更新方式
+### 1. 更新系统
 
 在 Arch Linux 中，更新系统的标准命令是：
 
@@ -49,8 +49,7 @@ sudo pacman -Syu
 - `-y`: 刷新远程软件仓库数据库（Refresh）
 - `-u`: 升级所有过期的软件包（sysUpgrade）
 
-> ⚠️ **严禁使用 `pacman -Sy <package>` 单独安装软件！**  
-> 单独刷新数据库而不升级系统会导致「部分升级（Partial Upgrade）」，新安装的包可能依赖更新的基础库，导致已有程序动态链接断裂甚至系统崩溃。
+> 注意：不要用 `pacman -Sy <package>` 单独装包。只刷新数据库不升级系统会造成「部分升级（Partial Upgrade）」，新包可能依赖新版基础库，导致已有程序动态链接出错甚至系统崩溃。
 
 ![pacman -Si 查看软件包详细信息](./05-pacman-package-info.jpg)
 
@@ -76,7 +75,7 @@ paccache -rk2
 sudo pacman -Sc
 ```
 
-> ⚠️ **避免使用 `pacman -Scc`**，它会清空所有缓存包，使你失去离线降级软件的能力。
+> 注意：避免用 `pacman -Scc`，它会把缓存全删光，出问题时没法离线降级。
 
 ### 3. 清理孤立包（Orphans）
 
@@ -88,7 +87,7 @@ sudo pacman -Sc
 pacman -Qtdq
 ```
 
-确认无误后，一键级联清理：
+确认没问题后一起清理：
 
 ```bash
 sudo pacman -Rns $(pacman -Qtdq)
@@ -99,7 +98,7 @@ sudo pacman -Rns $(pacman -Qtdq)
 - `-n`: 连同备份的配置文件一起删除
 - `-s`: 级联删除不再被其他包依赖的依赖项
 
-![日常维护，就在这一方寸终端之间](./06-terminal-maintenance.jpeg)
+![日常终端维护](./06-terminal-maintenance.jpeg)
 
 ---
 
@@ -122,7 +121,7 @@ journalctl -b -p err
 sudo journalctl --vacuum-size=200M
 ```
 
-![journalctl：出事先看日志，Arch 人的第一反应](./08-journalctl-error-log.jpg)
+![journalctl 查看错误日志](./08-journalctl-error-log.jpg)
 
 ### 2. 查看崩溃或失败的系统服务
 
@@ -154,24 +153,24 @@ sudo systemctl enable --now systemd-timesyncd
 
 ## 三、pacman 常见报错与修复
 
-![报错不可怕，日志找答案](./11-troubleshooting-logs.jpg)
+![查看报错日志](./11-troubleshooting-logs.jpg)
 
 ### 1. 数据库被锁定：`unable to lock database`
 
-**错误现象**：
+报错信息一般长这样：
+
 ```
 error: failed to init transaction (unable to lock database)
 error: could not lock database: File exists
 ```
 
-**原因**：上一次 pacman 被强制中断（例如按了 Ctrl+C 或断电），残留了锁文件。
+多半是上次 pacman 被强行中断（按了 Ctrl+C 或断电），留下了锁文件。处理办法：
 
-**解决步骤**：
-1. 先确认当前没有 pacman 相关进程在运行：
+1. 先确认没有 pacman 进程还在跑：
    ```bash
    pgrep pacman
    ```
-2. 若没有任何输出，安全删除锁文件：
+2. 没有任何输出的话，删掉锁文件就行：
    ```bash
    sudo rm /var/lib/pacman/db.lck
    ```
@@ -180,9 +179,7 @@ error: could not lock database: File exists
 
 ### 2. 密钥环错误：`PGP signature invalid` / `key could not be imported`
 
-**原因**：Arch Linux 开发者公钥更新，本地 `archlinux-keyring` 过旧导致签名验证失败。
-
-**解决步骤**：
+通常是开发者公钥更新了，本地 `archlinux-keyring` 太旧导致验签失败。先单独更 keyring 再更系统，不行再重置密钥库：
 
 ```bash
 # 1. 优先单独升级密钥环包
@@ -198,19 +195,19 @@ sudo pacman-key --populate archlinux
 
 ### 3. 文件冲突：`file exists in filesystem`
 
-**错误现象**：
 ```
 error: failed to commit transaction (conflicting files)
 package: /usr/bin/xxx exists in filesystem
 ```
 
-**解决步骤**：
-1. 检查该文件是否属于某个已安装的软件包：
+处理步骤：
+
+1. 先查这个文件属不属于某个已安装的包：
    ```bash
    pacman -Qo /usr/bin/xxx
    ```
-2. 如果提示 `No package owns /usr/bin/xxx`，说明是之前手动编译或第三方脚本残留的文件。
-3. 确认无重要数据后，可让 pacman 覆盖该文件：
+2. 如果提示 `No package owns /usr/bin/xxx`，一般是以前手动编译或脚本留下的残留文件。
+3. 确认没重要数据后，加 `--overwrite` 让 pacman 覆盖掉：
    ```bash
    sudo pacman -S <package_name> --overwrite "/usr/bin/xxx"
    ```
@@ -234,9 +231,9 @@ package: /usr/bin/xxx exists in filesystem
    sudo mkinitcpio -P
    ```
 
-![GRUB 中的多内核菜单：新内核翻车时，备用内核就是逃生门](./16-grub-kernel-menu.jpeg)
+![GRUB 中的多内核菜单](./16-grub-kernel-menu.jpeg)
 
-> 💡 **新手建议**：平时至少安装两个内核（`linux` 与 `linux-lts`），并在更新后不要立即重启，确认没有报错再重启。
+> 建议：平时同时装 `linux` 和 `linux-lts` 两个内核，更新完先看一眼输出有没有报错再重启。
 
 ### 2. 引导损坏：从 Live USB 执行 arch-chroot 修复
 
@@ -244,7 +241,7 @@ package: /usr/bin/xxx exists in filesystem
 
 ![从 U 盘启动 Arch Live 环境](./17-arch-live-usb.png)
 
-![常备一枚 Live USB 救援盘，是 Arch 玩家的最后底牌](./18-live-usb-rescue.jpg)
+![Live USB 救援盘](./18-live-usb-rescue.jpg)
 
 ```bash
 # 1. 查看分区情况
@@ -273,7 +270,7 @@ umount -R /mnt
 reboot
 ```
 
-![GRUB 命令行编辑界面，引导修复的主战场](./19-grub-command-edit.jpeg)
+![GRUB 命令行编辑界面](./19-grub-command-edit.jpeg)
 
 ---
 
@@ -281,7 +278,7 @@ reboot
 
 如果你使用的是 `yay` 或 `paru` 等 AUR 助手：
 
-![yay——AUR 世界的入口](./20-yay-aur-entry.jpg)
+![yay 工具界面](./20-yay-aur-entry.jpg)
 
 ### 1. 完整升级（官方源 + AUR）
 
@@ -330,6 +327,6 @@ yay -Sc
 
 Arch 其实没有传言中那么脆弱。平时养成习惯：用 `pacman -Syu` 完整更新、不单独 `-Sy` 装包、大更新前顺手打个快照（可以参考 [Btrfs 快照 + 备份方案实战](/posts/btrfs-snapshot-backup-guide/)），基本很少会遇到真正滚挂的场面。
 
-![Timeshift 一键回滚：升级前的快照是最大的后悔药](./23-timeshift-one-click-rollback.png)
+![Timeshift 快照回滚](./23-timeshift-one-click-rollback.png)
 
-![Timeshift 快照列表与恢复向导：滚挂了随时选一个时间点回滚](./24-timeshift-restore-wizard.png)
+![Timeshift 快照列表与恢复向导](./24-timeshift-restore-wizard.png)

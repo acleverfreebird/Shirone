@@ -2,7 +2,7 @@
 title: 'Umami 自建网站统计教程：Docker 部署 + Astro 博客集成'
 author: 'freebird2913'
 published: 2026-12-06
-description: 'Umami 自建网站统计完整教程：用 Docker Compose 在自己的服务器上部署 Umami + PostgreSQL，配反向代理和 HTTPS，再接入 Astro 博客。无 Cookie、数据在自己手里，替代 Google Analytics 的隐私友好方案。'
+description: '用 Docker Compose 在自己的服务器上部署 Umami 和 PostgreSQL，配好反向代理和 HTTPS，再接入 Astro 博客。无 Cookie，数据留在自己手里，作为 Google Analytics 的替代方案。'
 tags: ['Umami', '网站统计', 'Docker', 'Astro', '自托管', 'PostgreSQL']
 category: '技术教程'
 draft: false
@@ -14,7 +14,7 @@ readingTime: 6
 
 今天同步博客的上游主题，64 个新提交合并下来，只冲突了一个文件：`umamiConfig.ts`。上游把统计的默认值改成了关闭，我这边是开着的，合并时得选一边。
 
-选完之后想想，Umami 这事我写过两篇了——[集成追踪脚本和浏览量组件](/posts/umami-analytics-integration/)、[修 API 数据格式](/posts/umami-api-fix-cloudflare-worker/)——但服务端自己怎么搭，一直没写。这篇补上：从一台空服务器开始，把 Umami 部署起来，再接回博客。
+选完之后想想，Umami 这事我写过两篇了（[集成追踪脚本和浏览量组件](/posts/umami-analytics-integration/)、[修 API 数据格式](/posts/umami-api-fix-cloudflare-worker/)），但服务端自己怎么搭，一直没写。这篇补上：从一台空服务器开始，把 Umami 部署起来，再接回博客。
 
 ## 为什么要自建
 

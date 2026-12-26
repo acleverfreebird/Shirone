@@ -1,7 +1,7 @@
 ---
 title: "使用 IndexNow API 自动推送网站更新到搜索引擎"
 published: 2026-02-21
-description: "详解如何使用 Python 脚本配合 IndexNow API 自动推送网站更新到 Bing 等搜索引擎，包括密钥申请、站点地图解析、批量推送等完整实现流程。"
+description: "记录如何用 Python 脚本配合 IndexNow API 自动推送网站更新到 Bing 等搜索引擎，包括密钥配置、sitemap 解析、批量提交和 GitHub Actions 集成。"
 image: './images/cover.png'
 tags: ["SEO", "IndexNow", "Python", "Bing", "搜索引擎优化"]
 category: "技术教程"
@@ -13,21 +13,13 @@ lang: "zh-CN"
 
 *图：新页面发布后，第一时间推送给搜索引擎（AI 生成插图）*
 
-对于运营网站的朋友来说，最头疼的事情之一就是：辛辛苦苦写了一篇新文章，搜索引擎却迟迟不来收录。**IndexNow** 正是为了解决这个问题而生——它让你可以主动告诉搜索引擎"我的网站有更新了，快来抓取吧"。
-
-本文将详细介绍如何使用 Python 脚本实现全自动的 IndexNow 推送，让你的新内容能被搜索引擎快速发现并收录。
+发了新文章，最烦的事之一就是等搜索引擎慢慢来抓。IndexNow 可以省掉一部分等待：站点更新后主动发个请求通知搜索引擎来抓就行。下面记录一下用 Python 脚本配合 sitemap 自动推送到 IndexNow 的配置过程。
 
 ## 什么是 IndexNow
 
-**IndexNow** 是一项开放的协议，允许网站所有者通过简单的 API 调用，即时通知搜索引擎网站内容的变更。目前支持 IndexNow 的主要搜索引擎包括：
+IndexNow 是一个开放协议，通过一次 HTTP 请求通知搜索引擎哪些 URL 有变化。目前主要支持的搜索引擎有 Bing、Yandex 和 Seznam.cz。
 
-- **Bing**（微软必应）
-- **Yandex**（俄罗斯搜索引擎）
-- **Seznam.cz**（捷克搜索引擎）
-
-### IndexNow 的核心优势
-
-相比传统的等待搜索引擎爬虫被动发现，IndexNow 带来了显著的优势：
+### 和传统抓取的区别
 
 | 特性 | 传统方式 | IndexNow |
 |------|----------|----------|
@@ -36,23 +28,21 @@ lang: "zh-CN"
 | 资源消耗 | 频繁爬取 | 按需抓取 |
 | 配置难度 | 简单 | 中等 |
 
-**实际效果**：在本站启用 IndexNow 后，新发布的文章通常在 10-30 分钟内就能在 Bing 搜索中被检索到，收录速度提升了数十倍。
+本站启用 IndexNow 后，新发布的文章通常在 10-30 分钟内就能在 Bing 里搜到。
 
-## 前置准备工作
-
-在开始编写推送脚本之前，你需要完成以下准备工作：
+## 准备工作
 
 ### 1. 申请 IndexNow API 密钥
 
-访问 [Bing 网站管理员工具](https://www.bing.com/webmasters) 或 [IndexNow 官网](https://www.indexnow.org/) 生成你的专属 API 密钥。
+去 [Bing 网站管理员工具](https://www.bing.com/webmasters) 或 [IndexNow 官网](https://www.indexnow.org/) 生成一个 API 密钥。
 
-密钥生成后，需要将其放置在网站根目录下：
+拿到密钥后放到网站根目录：
 
-1. 创建一个文本文件，文件名就是密钥本身（例如：`5474f3826c5b4b9ea03c15dcee108f7c.txt`）
-2. 文件内容也填写相同的密钥
-3. 上传到网站的根目录，确保可以通过 `https://你的域名/密钥.txt` 访问
+1. 新建一个文本文件，文件名用密钥本身（例如：`5474f3826c5b4b9ea03c15dcee108f7c.txt`）
+2. 文件内容也填同一个密钥
+3. 上传到网站根目录，保证能通过 `https://你的域名/密钥.txt` 访问
 
-> **验证方法**：在浏览器中访问 `https://your-domain.com/your-key.txt`，应该能看到纯文本的密钥内容。
+验证方法很简单，浏览器直接打开 `https://your-domain.com/your-key.txt`，能看到纯文本密钥就对了。
 
 ### 2. 确认站点地图可访问
 
@@ -63,11 +53,9 @@ https://www.yourdomain.com/sitemap-0.xml
 https://www.yourdomain.com/sitemap.xml
 ```
 
-## 编写推送脚本
+## 推送脚本
 
-下面是一个完整的 Python 脚本，它会自动抓取你的站点地图，并将所有 URL 逐个推送到 IndexNow。
-
-### 完整代码实现
+下面的 Python 脚本会拉取 sitemap 并逐条推送到 IndexNow：
 
 ```python
 import requests
@@ -172,16 +160,15 @@ if __name__ == "__main__":
         print("未能从站点地图中获取任何 URL。")
 ```
 
-### 代码关键解析
+### 关键点
 
-**站点地图解析**：
+解析 sitemap XML 时需要带上命名空间，不然 `findall` 会查空：
 ```python
 namespaces = {'sm': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls = [elem.text for elem in root.findall('sm:url/sm:loc', namespaces)]
 ```
-站点地图使用 XML 命名空间，需要正确注册才能解析到 URL。
 
-**API 请求结构**：
+请求体里同时要带上密钥和密钥文件 URL，供搜索引擎核对站点归属：
 ```python
 payload = {
     "host": HOST,
@@ -190,21 +177,16 @@ payload = {
     "urlList": url_list
 }
 ```
-IndexNow 要求同时提供密钥和密钥文件的访问地址，用于验证你对网站的所有权。
 
-## 使用步骤
+## 使用方法
 
-### 第一步：安装依赖
-
-确保你的环境中已安装 `requests` 库：
+先装一下依赖：
 
 ```bash
 pip install requests
 ```
 
-### 第二步：修改配置
-
-打开脚本，修改以下三个配置项：
+然后把脚本开头的三个配置改成自己的：
 
 | 配置项 | 说明 | 示例值 |
 |--------|------|--------|
@@ -212,7 +194,7 @@ pip install requests
 | `INDEXNOW_API_KEY` | 从 Bing 获取的 API 密钥 | `a1b2c3d4e5f6...` |
 | `HOST` | 你的域名（不含协议） | `www.example.com` |
 
-### 第三步：运行脚本
+直接运行：
 
 ```bash
 python indexnow_pusher.py
@@ -234,9 +216,9 @@ python indexnow_pusher.py
 ✨ 所有 URL 推送完成！
 ```
 
-## 进阶：集成到 CI/CD 流程
+## 集成到 CI/CD
 
-如果你使用 GitHub Actions 或类似的 CI/CD 工具，可以在每次部署后自动执行推送脚本。以下是一个 GitHub Actions 工作流示例：
+用 GitHub Actions 的话，可以配个工作流在推送到主分支时自动跑一次：
 
 ```yaml
 name: Push to IndexNow
@@ -267,25 +249,20 @@ jobs:
 
 ## 常见问题
 
-### Q: 为什么推送成功了，但文章还是没有被收录？
+**推送返回成功，但文章还是搜不到？**  
+IndexNow 只是发个通知，什么时候抓、收不收录还是搜索引擎说了算。通常等几分钟到几小时，内容太薄也可能不收。
 
-IndexNow 只是通知搜索引擎"这里有新内容"，但具体何时抓取和收录仍由搜索引擎决定。通常几分钟到几小时内会看到效果，如果内容质量不佳，也可能不被收录。
+**单次推送有数量上限吗？**  
+官方建议单次不超过 10,000 个 URL，个人博客一般碰不到这个限制。
 
-### Q: 每次推送有数量限制吗？
+**可以频繁推送吗？**  
+最好只在内容真有更新时推。一直发重复或无效推送容易被限流。
 
-IndexNow 官方建议单次推送不超过 10,000 个 URL。对于普通博客站点，通常不会有这个问题。
+**密钥文件一定要放根目录吗？**  
+是的，协议要求放到域名根路径下做所有权校验。
 
-### Q: 可以频繁推送吗？
-
-虽然技术上可以，但建议只在有实质性内容更新时推送。过于频繁的无效推送可能导致 API 被限制。
-
-### Q: 密钥文件必须放在根目录吗？
-
-是的，IndexNow 协议要求密钥文件必须放在域名根目录，以便搜索引擎验证网站所有权。
-
-### Q: Google 支持 IndexNow 吗？
-
-目前 Google 尚未正式支持 IndexNow 协议。对于 Google，建议同时使用传统的 Sitemap 提交方式。
+**Google 支持 IndexNow 吗？**  
+目前还不认，Google 那边继续交 Sitemap 就行。
 
 ## 小结
 

@@ -2,7 +2,7 @@
 title: Arch Linux 上优雅使用 VSCode：安装、配置与开发环境实践
 published: 2026-09-06
 publishedAt: 2026-09-06T12:23:00+08:00
-description: '一篇面向 Arch Linux 用户的 VSCode 实用配置指南，涵盖版本选择、安装方式、中文与字体、终端、Wayland、Git、常用扩展、AI 编程插件、性能优化和常见问题排查。'
+description: '记录在 Arch Linux 上使用 VSCode 的常用配置，包括版本选择、字体、终端、Wayland、Git、扩展和常见问题排查。'
 image: ''
 permalink: 'arch-vscode-development-guide'
 tags: ['ArchLinux', 'VSCode', '开发环境', 'Linux', '编辑器']
@@ -13,7 +13,7 @@ draft: false
 lang: 'zh-CN'
 ---
 
-Arch Linux 软件包新、环境干净，搭配 VSCode 写代码非常顺手。不过在 Arch 上刚装好 VSCode 时，往往会碰到版本怎么选、Wayland 下输入法或画面闪烁、扩展市场搜不到插件之类的小问题。
+Arch Linux 软件包新、环境干净，搭 VSCode 写代码挺顺手。刚装完一般会碰到版本怎么选、Wayland 下输入法或画面闪烁、扩展市场搜不到插件之类的小问题。
 
 这篇把自己日常在 Arch Linux 上用 VSCode 的配置整理了一遍，从版本选择、字体终端、Wayland 标志位到扩展和常见排障，按实际装机后的顺序记下来。
 
@@ -21,7 +21,7 @@ Arch Linux 软件包新、环境干净，搭配 VSCode 写代码非常顺手。�
 
 ## 1. 先选择适合自己的 VSCode 版本
 
-在 Arch Linux 上使用 VSCode，常见选择主要有三类。
+在 Arch Linux 上，常见就这三个版本：
 
 | 版本 | 包名 | 来源 | 适合人群 |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Arch Linux 软件包新、环境干净，搭配 VSCode 写代码非常顺手。�
 | Visual Studio Code | `visual-studio-code-bin` | AUR | 需要微软官方扩展市场和完整功能的用户 |
 | VSCodium | `vscodium` | AUR | 更重视开源和隐私的用户 |
 
-如果你只是想快速开始，推荐直接安装 Arch 官方仓库里的 `code`。如果你需要使用微软官方 Marketplace 中的某些扩展，例如部分远程开发、同步或专有扩展，那么可以考虑安装 AUR 中的 `visual-studio-code-bin`。
+想省事直接装官方仓库的 `code`；要用微软官方市场里的远程开发、同步之类的闭源扩展，就从 AUR 装 `visual-studio-code-bin`。
 
 ```bash
 sudo pacman -S code
@@ -41,13 +41,13 @@ sudo pacman -S code
 yay -S visual-studio-code-bin
 ```
 
-安装完成后，在终端输入：
+装完在终端输入：
 
 ```bash
 code
 ```
 
-如果 VSCode 能正常打开，说明基础安装已经完成。
+能正常打开就行。
 
 ---
 
@@ -87,7 +87,7 @@ rustup default stable
 
 ## 3. 配置中文、字体和编辑体验
 
-VSCode 在 Arch Linux 上默认可以正常显示中文，但为了让界面和代码更舒服，建议安装中文字体和等宽字体。
+默认就能显示中文，不过默认字体一般不好看，顺手装一套中文字体和等宽字体：
 
 ```bash
 sudo pacman -S noto-fonts noto-fonts-cjk noto-fonts-emoji
@@ -115,7 +115,7 @@ sudo pacman -S ttf-jetbrains-mono
 
 ---
 
-## 4. 集成终端：让 VSCode 更像开发工作台
+## 4. 集成终端
 
 Arch 用户通常会自定义 Shell，例如 Bash、Zsh 或 Fish。VSCode 的集成终端可以直接指定默认配置。
 
@@ -155,7 +155,7 @@ chsh -s /bin/zsh
 }
 ```
 
-这样做的好处是：打开项目后，编辑、运行命令、查看 Git 状态、启动开发服务器都可以在一个窗口中完成。
+这样编辑、跑命令、看 Git 状态都在同一个窗口里完成。
 
 ---
 
@@ -183,7 +183,7 @@ echo "--enable-features=UseOzonePlatform --ozone-platform=wayland" > ~/.config/c
 rm ~/.config/code-flags.conf
 ```
 
-Wayland 生态更新很快，不同显卡、桌面环境和 Electron 版本的表现可能不同。遇到问题时，不要盲目怀疑 VSCode 本身，先确认是否与 Wayland flags、输入法或显卡驱动有关。
+不同显卡、桌面环境和 Electron 版本在 Wayland 下表现不太一样。出问题时先确认是不是 flags、输入法或显卡驱动导致的。
 
 ---
 
@@ -210,7 +210,7 @@ Wayland 生态更新很快，不同显卡、桌面环境和 Electron 版本的�
 }
 ```
 
-这份配置的目标不是“功能越多越好”，而是减少干扰、提高可读性，并让格式化和文件保存更符合开发习惯。
+主要是关掉些用不上的小地图和启动页，顺便把缩进与保存格式化统一起来。
 
 需要注意的是，`formatOnSave` 依赖具体语言的格式化器。如果一个项目已经配置了 Biome、Prettier、ESLint、Black、Ruff 或 rustfmt，最好优先遵守项目自己的配置。
 
@@ -218,7 +218,7 @@ Wayland 生态更新很快，不同显卡、桌面环境和 Electron 版本的�
 
 ## 7. 常用扩展推荐
 
-VSCode 的强大很大程度来自扩展，但扩展不是越多越好。建议按语言和项目类型安装。
+扩展按手头项目需要装就行，装太多反而拖慢启动。
 
 ### 通用开发
 
@@ -288,7 +288,7 @@ VSCode 的强大很大程度来自扩展，但扩展不是越多越好。建议�
 
 ## 9. 性能优化：少装扩展，按项目启用
 
-Arch Linux 上的软件版本通常比较新，VSCode 也更新频繁。大多数性能问题并不是 VSCode 本体造成的，而是扩展过多、文件监听范围过大、项目依赖目录太庞大。
+VSCode 卡顿多半不是编辑器本身的问题，通常是扩展过多、监听目录太大。
 
 可以从这几个方向优化：
 
@@ -365,7 +365,7 @@ Arch Linux 上输入法问题通常与桌面环境、Wayland / X11、Fcitx5 环�
 sudo pacman -S fcitx5 fcitx5-configtool fcitx5-chinese-addons
 ```
 
-并确认环境变量是否正确设置。不同桌面环境配置方式不同，建议优先参考 Arch Wiki 中对应输入法页面。
+顺便确认下环境变量设没设好。不同桌面环境写法不一样，直接看 Arch Wiki 对应页面最准。
 
 ### 更新后 VSCode 行为异常
 
@@ -381,7 +381,7 @@ Arch 是滚动更新系统，更新后如果出现异常，可以按顺序排查
 code --disable-extensions
 ```
 
-如果禁用扩展后恢复正常，问题大概率来自扩展，而不是系统本身。
+禁用扩展后正常了，多半就是某个扩展的问题。
 
 ---
 

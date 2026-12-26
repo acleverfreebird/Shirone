@@ -1,7 +1,7 @@
 ---
 title: ArchLinux 基础安装教程
 published: 2025-08-14
-description: 'ArchLinux完整安装教程2025：从零开始安装Arch系统的详细指南，包含UEFI启动配置、磁盘分区方案、Btrfs文件系统设置、GRUB引导安装、网络配置、系统时区设置、用户管理等完整步骤，配有详细截图说明，适合Linux新手和进阶用户参考学习。'
+description: '记录从零安装 Arch Linux 的步骤：UEFI 检查、分区与 Btrfs 子卷、pacstrap、GRUB 引导、网络、时区和 locale 配置，附截图。'
 image: ''
 tags: ['ArchLinux', 'Linux安装', 'Btrfs', 'GRUB', '系统配置']
 category: 'Linux'
@@ -18,24 +18,24 @@ lang: 'zh-CN'
 
 ## 1. 进入安装环境
 
-从 ArchLinux 安装介质启动后，会看到如下界面，选择第一个选项并回车：
+从 ArchLinux 安装介质启动后，选第一项回车：
 
 ![ArchLinux 启动界面](./images/pre-virt_vb-14.pyALUo_J.png)
 
-进入安装环境后，将看到命令行界面，准备开始执行安装命令：
+进入命令行界面后就可以开始敲命令了：
 
 ![安装环境命令行](./images/pre-virt_vb-15.CqUq5u2n.png)
 
 ## 2. 禁用 reflector 服务
 
-2020年起，ArchLinux 安装镜像中加入了 `reflector` 服务，它会自动更新软件源列表。由于网络环境特殊性，我们需要先禁用该服务：
+2020年起，ArchLinux 安装镜像里加了 `reflector` 服务，它会自动改软件源列表。在国内网络环境下容易把源改慢，建议先停掉：
 
 ```zsh
 systemctl stop reflector.service  # 停止服务
 systemctl status reflector.service  # 确认服务已停止（按q退出）
 ```
 
-> ℹ️ **提示**：可以使用 `clear` 命令清屏，`Tab` 键自动补全命令，`rmmod pcspkr` 禁用蜂鸣器。
+> 提示：可以用 `clear` 清屏，`Tab` 补全命令，`rmmod pcspkr` 关掉蜂鸣器。
 
 ## 3. 确认 UEFI 模式
 
@@ -51,10 +51,10 @@ ls /sys/firmware/efi/efivars
 
 ## 4. 连接网络
 
-ArchLinux 安装必须依赖网络，根据网络环境选择以下方式：
+安装过程需要联网，有线或无线选一种就行：
 
 ### 4.1 有线连接
-直接连接网线，DHCP 会自动获取 IP 地址，等待几秒即可。
+插上网线后 DHCP 会自动拿 IP，等几秒就行。
 
 ### 4.2 无线连接
 使用 `iwctl` 工具连接无线网络：
@@ -68,7 +68,7 @@ station wlan0 connect 网络名称  # 连接网络（输入密码）
 exit  # 退出
 ```
 
-> ⚠️ **注意**：如果无线网卡无法显示，确保硬件开关已打开，可使用 `rfkill unblock wifi` 解锁。
+> 注意：看不到无线网卡的话，先确认硬件开关开了，再用 `rfkill unblock wifi` 解锁。
 
 ### 4.3 测试网络连通性
 
@@ -108,7 +108,7 @@ Server = http://mirror.lzu.edu.cn/archlinux/$repo/os/$arch  # 兰州大学
 
 ![修改镜像源](./images/basic-install_mirrorlist-1.DS2ha-4u.png)
 
-> ⚠️ **警告**：不要在此步骤添加 `archlinuxcn` 源！
+> 注意：不要在这一步添加 `archlinuxcn` 源。
 
 ## 7. 分区和格式化（Btrfs 文件系统）
 
@@ -335,7 +335,7 @@ reboot  # 重启系统
 
 ![完成安装](./images/basic-install_finish.BFJMMeTg.png)
 
-重启前请拔掉安装介质，系统将从硬盘启动。
+重启前拔掉安装介质，系统就会从硬盘启动。
 
 ## 16. 首次登录
 
@@ -352,4 +352,4 @@ ping www.bilibili.com  # 测试网络连接
 
 到这里 ArchLinux 的基础系统已经能从硬盘正常引导并联网了。目前还只有纯命令行，下一步可以接着装 KDE 桌面、输入法和常用软件。
 
-> 📝 **注**：本教程图片和部分内容参考自 [arch.icekylin.online](https://arch.icekylin.online/guide/rookie/basic-install)，感谢原作者的整理。
+> 注：本教程图片和部分内容参考自 [arch.icekylin.online](https://arch.icekylin.online/guide/rookie/basic-install)，感谢原作者的整理。

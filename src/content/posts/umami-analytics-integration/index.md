@@ -1,13 +1,13 @@
 ---
 title: 'Astro博客集成Umami分析服务 - 完整实战指南'
 published: 2025-10-11
-description: 'Astro博客集成Umami分析服务完整实战指南：详细讲解Umami自托管部署、追踪脚本配置、浏览量统计组件开发、访客数显示、Cloudflare Worker API代理实现、CORS配置、缓存策略优化、延迟加载等技术细节，打造隐私友好且功能强大的网站访问统计分析系统，完整代码示例和故障排查方案。'
+description: '记录在 Astro 博客中接入 Umami 统计、延迟加载追踪脚本，以及用 Cloudflare Worker 代理统计 API 并缓存结果的实现步骤。'
 image: ''
 tags: ['Umami', 'Astro', 'Cloudflare Worker', 'Web分析', '隐私保护']
 category: '技术教程'
 draft: false
 lang: 'zh-CN'
-excerpt: '从零开始在Astro博客中集成Umami分析服务,实现隐私友好的访问统计、浏览量显示,并通过Cloudflare Worker保护API密钥。'
+excerpt: '记录在 Astro 博客中接入 Umami 访问统计，并通过 Cloudflare Worker 代理统计接口、隐藏 API Token 的步骤。'
 keywords: ['Umami', 'Astro', 'Web分析', 'Cloudflare Worker', '浏览量统计', '隐私保护']
 readingTime: 20
 series: 'Web开发'
@@ -20,35 +20,29 @@ seriesOrder: 1
 
 ---
 
-## 📊 项目概览
+## 项目概览
 
-### 为什么选择Umami?
+### 为什么选 Umami
 
-Umami是一个开源、隐私友好的网站分析工具,相比Google Analytics有以下优势:
-
-- ✅ **隐私保护**: 不使用Cookie,符合GDPR
-- ✅ **轻量级**: 脚本体积小,加载快
-- ✅ **开源免费**: 可自托管,完全掌控数据
-- ✅ **简洁易用**: 界面清爽,数据直观
-- ✅ **实时统计**: 实时查看访问数据
+Umami 是开源的网站统计工具，对比 Google Analytics 省心不少：不用 Cookie，能自托管自己管数据，追踪脚本也比较轻，后台界面干干净净能直接看实时访问。
 
 ### 实现功能
 
 | 功能 | 说明 | 状态 |
 |------|------|------|
-| **追踪脚本** | 自动追踪页面访问 | ✅ |
-| **浏览量显示** | 首页和页脚显示统计 | ✅ |
-| **访客数统计** | 显示独立访客数量 | ✅ |
-| **API代理** | Cloudflare Worker隐藏Token | ✅ |
-| **延迟加载** | 不影响首屏性能 | ✅ |
+| 追踪脚本 | 自动追踪页面访问 | 已完成 |
+| 浏览量显示 | 首页和页脚显示统计 | 已完成 |
+| 访客数统计 | 显示独立访客数量 | 已完成 |
+| API 代理 | Cloudflare Worker 隐藏 Token | 已完成 |
+| 延迟加载 | 避免阻塞首屏渲染 | 已完成 |
 
 ---
 
-## 🚀 第一步: 配置Umami追踪
+## 第一步：配置 Umami 追踪
 
 ### 1.1 定义配置类型
 
-首先在类型定义文件中添加Umami配置类型:
+先在类型定义文件里加上 Umami 配置类型：
 
 ```typescript
 // src/types/config.ts
@@ -70,7 +64,7 @@ export interface UmamiStatsConfig {
 
 ### 1.2 添加配置项
 
-在主配置文件中添加Umami配置:
+在主配置文件里填上 Umami 配置：
 
 ```typescript
 // src/config.ts
@@ -92,7 +86,7 @@ export const umamiStatsConfig: UmamiStatsConfig = {
 
 ### 1.3 创建追踪组件
 
-创建Umami追踪脚本组件:
+新建 Umami 追踪脚本组件：
 
 ```astro
 ---
@@ -137,7 +131,7 @@ const { enable, src, websiteId, domains, autoTrack, delayLoad } = umamiConfig;
 
 ### 1.4 集成到布局
 
-在主布局文件中引入组件:
+在主布局文件里引入组件：
 
 ```astro
 ---
@@ -158,20 +152,15 @@ import UmamiAnalytics from "@/components/UmamiAnalytics.astro";
 
 ---
 
-## 🔐 第二步: Cloudflare Worker API代理
+## 第二步：Cloudflare Worker API 代理
 
-### 2.1 为什么需要代理?
+### 2.1 为什么需要代理
 
-直接在前端调用Umami API会暴露API Token,存在安全风险。通过Cloudflare Worker代理可以:
+直接在前端请求 Umami API 会把 API Token 暴露出去。中间套一层 Cloudflare Worker，既能把密钥藏在服务端，也能顺手在边缘节点做缓存，免费额度对个人博客来说完全够用。
 
-- 🔒 隐藏API Token
-- ⚡ 边缘缓存,提升性能
-- 🌍 全球CDN加速
-- 💰 免费额度充足
+### 2.2 Worker 代码
 
-### 2.2 Worker完整代码
-
-创建Cloudflare Worker代理:
+新建代理脚本：
 
 ```javascript
 // cloudflare-worker/umami-stats-proxy.js
@@ -452,42 +441,22 @@ async function setCache(key, data, ttlSeconds) {
 }
 ```
 
-### 2.3 部署Worker
+### 2.3 部署 Worker
 
-1. **登录Cloudflare Dashboard**
-   - 访问 [dash.cloudflare.com](https://dash.cloudflare.com)
-   - 进入 Workers & Pages
-
-2. **创建新Worker**
-   - 点击 "Create Worker"
-   - 命名为 `umami-stats-proxy`
-   - 点击 "Quick Edit"
-
-3. **粘贴代码**
-   - 将上面的完整代码粘贴进去
-   - **重要**: 修改 `UMAMI_API_TOKEN` 为你的真实Token
-
-4. **获取API Token**
-   - 登录Umami后台
-   - 进入 Settings → API
-   - 点击 "Create Token"
-   - 复制Token并填入Worker代码
-
-5. **保存并部署**
-   - 点击 "Save and Deploy"
-   - 记录Worker的URL (例如: `https://umami-stats-proxy.your-name.workers.dev`)
-
-6. **配置自定义域名(可选)**
-   - 在Worker设置中添加自定义域名
-   - 例如: `get-views.freebird2913.tech`
+1. 登录 [dash.cloudflare.com](https://dash.cloudflare.com)，进入 **Workers & Pages**。
+2. 点击 **Create Worker**，命名为 `umami-stats-proxy`，点 **Quick Edit**。
+3. 把上面的代码粘进去，记得把 `UMAMI_API_TOKEN` 换成自己的真实 Token。
+4. Token 在 Umami 后台的 **Settings → API → Create Token** 里生成。
+5. 点 **Save and Deploy**，记下生成的 Worker 地址（例如 `https://umami-stats-proxy.your-name.workers.dev`）。
+6. 如果需要，可以在 Worker 设置里绑定自定义域名（例如 `get-views.freebird2913.tech`）。
 
 ---
 
-## 📊 第三步: 浏览量显示组件
+## 第三步：浏览量显示组件
 
 ### 3.1 创建显示组件
 
-创建浏览量和访客数显示组件:
+新建浏览量和访客数展示组件：
 
 ```astro
 ---
@@ -707,7 +676,7 @@ const componentId = `umami-views-${Math.random().toString(36).substr(2, 9)}`;
 </style>
 ```
 
-### 3.2 在首页Profile中使用
+### 3.2 在首页 Profile 中使用
 
 ```astro
 ---
@@ -725,7 +694,7 @@ import UmamiPageViews from "@/components/UmamiPageViews.astro";
 </div>
 ```
 
-### 3.3 在页脚Footer中使用
+### 3.3 在页脚 Footer 中使用
 
 ```astro
 ---
@@ -745,7 +714,7 @@ import UmamiPageViews from "./UmamiPageViews.astro";
 
 ---
 
-## 🎯 使用指南
+## 测试与验证
 
 ### 开发环境测试
 
@@ -767,19 +736,11 @@ pnpm run build
 pnpm run preview
 ```
 
-### 验证功能
+### 验证步骤
 
-1. **追踪脚本验证**
-   - 打开浏览器开发者工具
-   - 查看Network标签
-   - 确认Umami脚本已加载
-
-2. **浏览量显示验证**
-   - 查看首页Profile区域
-   - 查看页面底部Footer
-   - 确认数字正常显示
-
-3. **API代理验证**
+1. 打开浏览器开发者工具的 Network 面板，确认 Umami 追踪脚本已经加载。
+2. 检查首页 Profile 区域和 Footer 底部，看数字是否正常显示。
+3. 直接用 curl 测一下代理接口：
    ```bash
    # 测试总浏览量API
    curl https://get-views.freebird2913.tech/stats/total
@@ -790,16 +751,11 @@ pnpm run preview
 
 ---
 
-## 🔍 故障排查
+## 故障排查
 
-### 问题1: 浏览量显示为 "..."
+### 问题 1：浏览量一直显示为 "..."
 
-**可能原因:**
-- Worker未部署或配置错误
-- API Token无效
-- CORS配置问题
-
-**解决方法:**
+常见原因有 Worker 没部署好、API Token 失效或者 CORS 域名漏配。可以先直接请求 Worker 检查状态和返回值，再看浏览器控制台报错：
 ```bash
 # 1. 检查Worker是否正常运行
 curl https://your-worker.workers.dev/
@@ -810,45 +766,30 @@ curl https://your-worker.workers.dev/stats/total
 # 3. 查看浏览器控制台错误信息
 ```
 
-### 问题2: 追踪脚本未加载
+### 问题 2：追踪脚本未加载
 
-**可能原因:**
-- 配置中 `enable` 为 false
-- 脚本URL错误
-- 网络问题
+一般先检查 `src/config.ts` 里的 `enable` 是不是 `true`、脚本地址有没有拼错，再确认 Umami 服务本身能不能访问、Network 面板有没有被拦截。
 
-**解决方法:**
-1. 检查 `src/config.ts` 中的配置
-2. 验证Umami服务是否正常运行
-3. 查看浏览器Network标签
+### 问题 3：访客数量显示为 0
 
-### 问题3: 访客数量显示为0
-
-**可能原因:**
-- Worker代码中访客数逻辑问题
-- Umami API返回数据格式变化
-
-**解决方法:**
-1. 查看Worker日志
-2. 检查API返回的数据结构
-3. 更新Worker代码中的数据提取逻辑
+可以先看 Worker 日志和 Umami 接口原始返回，检查是不是 API 返回结构变了，然后更新代理脚本里的字段提取逻辑。
 
 ---
 
-## 📈 性能优化
+## 性能与样式调整
 
 ### 延迟加载
 
-通过延迟加载Umami脚本,避免影响首屏性能:
+前面配置里把 `delayLoad` 设成了 2000ms，让统计脚本晚两秒再拉，免得抢首屏带宽：
 
 ```typescript
 // 配置延迟2秒加载
 delayLoad: 2000
 ```
 
-### 缓存策略
+### 缓存时间
 
-Worker中实现了5分钟缓存:
+Worker 默认缓存 5 分钟：
 
 ```javascript
 const CACHE_TTL = 300; // 5分钟
@@ -856,7 +797,7 @@ const CACHE_TTL = 300; // 5分钟
 
 ### 数字格式化
 
-大数字自动格式化为k/w:
+超过 1000 和 10000 会自动缩成 `k` / `w`：
 
 ```typescript
 // 10000+ 显示为 "1.0w"
@@ -865,7 +806,7 @@ const CACHE_TTL = 300; // 5分钟
 
 ---
 
-## 🎨 自定义样式
+## 自定义样式
 
 ### 修改颜色
 
@@ -890,19 +831,19 @@ const CACHE_TTL = 300; // 5分钟
 
 ---
 
-## 📚 相关资源
+## 相关资源
 
 ### 官方文档
-- [Umami官方文档](https://umami.is/docs)
-- [Cloudflare Workers文档](https://developers.cloudflare.com/workers/)
-- [Astro文档](https://docs.astro.build/)
+- [Umami 官方文档](https://umami.is/docs)
+- [Cloudflare Workers 文档](https://developers.cloudflare.com/workers/)
+- [Astro 文档](https://docs.astro.build/)
 
-### 工具推荐
-- [Umami Cloud](https://cloud.umami.is/) - 托管服务
-- [Umami GitHub](https://github.com/umami-software/umami) - 源码仓库
+### 相关链接
+- [Umami Cloud](https://cloud.umami.is/)（托管服务）
+- [Umami GitHub](https://github.com/umami-software/umami)（源码仓库）
 
 ---
 
-## 💡 小结
+## 小结
 
 这套方案把统计脚本加载和浏览量数据拉取拆成了两条独立链路：页面访问统计直接走 Umami 官方追踪脚本，而前端展示的 PV/UV 数字则通过 Cloudflare Worker 中转并加上边缘缓存，既不会在前端暴露 Umami API Token，也能避免每次刷新页面都打穿后端接口。

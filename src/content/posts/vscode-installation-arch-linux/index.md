@@ -1,7 +1,7 @@
 ---
 title: Arch Linux 上安装和配置 Visual Studio Code 完全指南
 published: 2025-08-24
-description: 'Arch Linux安装配置Visual Studio Code完全指南：详细对比Code-OSS、官方版和VSCodium三个版本的特点差异，讲解安装方法、主题插件配置、扩展市场设置、权限管理、中文语言包安装等实用技巧，帮助Linux用户完美配置开发环境。'
+description: '对比 Arch Linux 上 Code - OSS、微软官方版和 VSCodium 三个版本的差异，记录安装方式、扩展市场切换、权限处理、Wayland 标志位和几个常见小问题。'
 image: ''
 permalink: 'vscode-installation-arch-linux'
 tags: ['ArchLinux', 'VSCode', 'Code-OSS', 'VSCodium', '开发环境']
@@ -18,23 +18,11 @@ lang: 'zh-CN'
 
 在 Arch Linux 上，Visual Studio Code 主要有三个版本：
 
-### 1. Code - OSS（官方推荐）
-- **包名**：[`code`](https://archlinux.org/packages/extra/x86_64/code/)
-- **特点**：Arch Linux 官方开源版本，配置有 [Open VSX](https://open-vsx.org/) 市场
-- **许可证**：MIT 许可证
-- **扩展市场**：Open VSX Registry（扩展相对较少）
-
-### 2. Visual Studio Code（微软官方版）
-- **包名**：[`visual-studio-code-bin`](https://aur.archlinux.org/packages/visual-studio-code-bin)（AUR）
-- **特点**：微软官方专有版本
-- **许可证**：专有许可证
-- **扩展市场**：官方 Visual Studio Marketplace（扩展最全）
-
-### 3. VSCodium（社区版）
-- **包名**：[`vscodium`](https://aur.archlinux.org/packages/vscodium)（AUR）
-- **特点**：社区驱动的完全开源版本，去除了微软遥测功能
-- **许可证**：MIT 许可证
-- **扩展市场**：Open VSX Registry
+| 版本 | 包名 | 许可证 | 扩展市场 | 说明 |
+| --- | --- | --- | --- | --- |
+| Code - OSS | [`code`](https://archlinux.org/packages/extra/x86_64/code/) | MIT | [Open VSX](https://open-vsx.org/) Registry（扩展相对较少） | Arch 官方仓库开源版本 |
+| Visual Studio Code | [`visual-studio-code-bin`](https://aur.archlinux.org/packages/visual-studio-code-bin)（AUR） | 专有许可证 | 官方 Visual Studio Marketplace（扩展最全） | 微软官方专有版本 |
+| VSCodium | [`vscodium`](https://aur.archlinux.org/packages/vscodium)（AUR） | MIT | Open VSX Registry | 社区开源版本，去除了微软遥测功能 |
 
 ## 安装方法
 
@@ -44,7 +32,7 @@ lang: 'zh-CN'
 sudo pacman -S code
 ```
 
-这是最简单的安装方式，直接从官方仓库安装。
+直接从官方仓库装，最省事。
 
 ### 方法二：安装微软官方版本
 
@@ -78,13 +66,13 @@ code -n
 
 ## 重要：主题插件权限配置
 
-⚠️ **特别注意**：当你安装任何会修改 VSCode 主题的插件时，可能会遇到权限问题。此时需要执行以下命令来赋予适当的权限：
+注意：装修改 VSCode 主题的插件时，有时会报权限错误。可以把目录所有权改给当前用户：
 
 ```bash
 sudo chown -R $(whoami) /usr/lib/code
 ```
 
-这个命令将 `/usr/lib/code` 目录的所有权更改为当前用户，解决主题插件无法正常工作的问题。
+这条命令把 `/usr/lib/code` 的所有权改给当前用户，主题插件就能正常写文件了。
 
 如果你使用的是微软官方版本，路径可能会有所不同。可以通过以下命令找到正确的安装路径：
 
@@ -94,16 +82,12 @@ which code
 
 ## 扩展市场配置
 
-### 问题说明
-由于许可证限制，开源版本（Code - OSS 和 VSCodium）默认无法访问微软官方扩展市场，只能使用功能相对有限的 Open VSX Registry。
+由于许可证限制，Code - OSS 和 VSCodium 默认只能用 Open VSX Registry，访问不了微软官方扩展市场。想用官方市场的话，可以装对应的修补包：
 
-### 解决方案
-如果你需要使用官方扩展市场，可以安装对应的市场包：
+- Code - OSS：`yay -S code-marketplace`
+- VSCodium：`yay -S vscodium-marketplace`
 
-- 对于 Code - OSS：`yay -S code-marketplace`
-- 对于 VSCodium：`yay -S vscodium-marketplace`
-
-这些包包含 pacman 钩子，会在每次更新后自动更新 `product.json` 文件。
+这两个包自带 pacman 钩子，每次更新后会自动修改 `product.json`。
 
 ## 基本配置
 
@@ -136,7 +120,7 @@ which code
 
 ### Wayland 支持
 
-如果你在 Wayland 桌面环境下使用，可以通过创建配置文件来启用原生 Wayland 支持：
+在 Wayland 桌面下，可以建个 flags 文件启用原生 Wayland：
 
 **对于 Visual Studio Code 和 Code - OSS**：
 ```bash
@@ -175,7 +159,7 @@ sudo pacman -S libdbusmenu-glib
 ```
 
 ### 4. 字体模糊问题（HiDPI）
-如果在高分辨率屏幕上遇到字体模糊问题，可以手动指定缩放比例：
+高分屏字体发虚的话，可以在启动时手动指定缩放比例：
 
 ```bash
 code --force-device-scale-factor=2

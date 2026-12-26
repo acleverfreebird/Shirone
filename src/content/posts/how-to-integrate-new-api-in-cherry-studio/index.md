@@ -2,13 +2,13 @@
 title: "如何把 New API 接入 Cherry Studio 完整教程"
 author: "freebird2913"
 published: 2026-06-07
-description: "本文为您提供详尽的 New API 接入 Cherry Studio 教程。从 New API 的令牌（API Key）创建、基础 URL 复制，到 Cherry Studio 中自定义 OpenAI 兼容服务商的添加、模型列表配置以及多模型管理，手把手带您实现高效的多模型桌面客户端统一管理。"
+description: "记录如何把 New API 接入 Cherry Studio：创建令牌、复制 Base URL、添加模型列表，以及几个常见报错的排查办法。"
 image: ""
 tags: ["Cherry Studio", "New API", "One API", "大语言模型", "开发工具"]
 category: "AI工具"
 draft: false
 lang: "zh-CN"
-excerpt: "学习如何将功能强大的 API 聚合分发管理系统 New API 完美接入高颜值的桌面 AI 客户端 Cherry Studio，实现一处聚合、处处调用的丝滑体验。"
+excerpt: "把 New API 接到桌面端 AI 客户端 Cherry Studio 上，只需填一套地址和 Key，就能切换后台聚合的不同模型。"
 keywords:
   [
     "New API 接入 Cherry Studio",
@@ -42,7 +42,7 @@ New API 的基础 URL 通常就是你访问 New API 网页的前缀加上 `/v1`�
 - 例如，如果你的 New API 访问地址是：`https://llmai.freebird2913.tech`
 - 那么你的 API 基础 URL 就是：`https://llmai.freebird2913.tech`
 
-> 💡 **提示**：如果是本地部署且没有域名，一般是 `http://localhost:3000/v1`。
+> 提示：如果是本地部署且没有域名，一般是 `http://localhost:3000/v1`。
 
 ### 步骤 2.2：创建/获取 New API 令牌（API Key）
 
@@ -60,25 +60,25 @@ New API 的基础 URL 通常就是你访问 New API 网页的前缀加上 `/v1`�
 
 ## 3. 在 Cherry Studio 中配置 New API
 
-Cherry Studio 对 OpenAI 兼容协议的支持非常友好。我们可以通过两种方式接入：一种是直接修改内置的 **OpenAI** 选项，另一种是新建一个 **自定义 (OpenAI)** 服务商。这里我们推荐使用 **自定义 (OpenAI)**，以便将官方 OpenAI 服务与你的 New API 聚合服务区隔开。
+Cherry Studio 对 OpenAI 兼容协议的支持比较省心。有两种接法：直接改内置的 **OpenAI** 选项，或者新建一个 **自定义 (OpenAI)** 服务商。一般建议新建自定义服务商，和官方 OpenAI 配置分开，免得以后搞混。
 
 ### 步骤 3.1：选择 New API
 
 1. 打开 **Cherry Studio** 客户端。
-2. 点击左下角的 ⚙️ **设置**（Settings）图标。
-3. 在设置页面的左侧导航栏中选择 **“模型服务”**（Providers）。
+2. 点击左下角的 **设置**（Settings）图标。
+3. 在左侧导航栏选择 **“模型服务”**（Providers）。
 4. 选择 **“New API”**。
 
 ### 步骤 3.2：配置 API 密钥和基础 URL
 
-在刚才添加的 `New API` 选项下，填写我们在第 2 步中获取的信息：
+在 `New API` 选项下，填好第 2 步拿到的信息：
 
-- **API 密钥 (API Key)**：粘贴你从 New API 复制的以 `sk-` 开头的令牌。
+- **API 密钥 (API Key)**：粘贴以 `sk-` 开头的令牌。
 - **API 地址 (Base URL)**：填入你的 New API 基础 URL（例如 `https://llmai.freebird2913.tech`）。
 
-> ⚠️ **注意**：部分 Cherry Studio 版本在输入 API 地址时，可能已经默认在末尾追加了 `/v1/chat/completions`，请根据界面上的提示语决定是否包含 `/v1`。通常情况下，只需填写到 _源地址_ 即可（如 `https://llmai.freebird2913.tech`）。
+> 注意：部分 Cherry Studio 版本在输入 API 地址时，可能默认在末尾追加了 `/v1/chat/completions`，按界面上的提示决定要不要带 `/v1`。通常填到源地址即可（如 `https://llmai.freebird2913.tech`）。
 
-可以看如下图片相应配置
+配置可以参考下图：
 
 ![如图](image.png)
 
@@ -86,7 +86,7 @@ Cherry Studio 对 OpenAI 兼容协议的支持非常友好。我们可以通过�
 
 ## 4. 在 Cherry Studio 中添加和管理模型
 
-配置好连接参数后，我们必须在 Cherry Studio 中启用或手动添加你在 New API 中所拥有的模型。
+连接参数填完后，还需要把 New API 里可用的模型加到 Cherry Studio 中。
 
 ### 步骤 4.1：获取模型列表
 
@@ -113,11 +113,11 @@ Cherry Studio 对 OpenAI 兼容协议的支持非常友好。我们可以通过�
 
 全部配置完成后，即可开始测试是否接入成功。
 
-1. 点击 Cherry Studio 左侧边栏的 💬 **对话**（Chat）图标。
+1. 点击 Cherry Studio 左侧边栏的 **对话**（Chat）图标。
 2. 点击上方的新建对话按钮。
-3. 在对话框顶部的模型选择下拉菜单中，选择你刚刚配置的 `New API` 下的具体模型（例如 `deepseek-chat` 或 `gpt-4o`）。
-4. 输入一条测试消息（如 `你好，请问你是谁？`）并发送。
-5. 如果收到正确的回答，说明配置已经完全成功！
+3. 在对话框顶部的模型下拉菜单里，选刚才配好的 `New API` 下的模型（比如 `deepseek-chat` 或 `gpt-4o`）。
+4. 发一条测试消息（如 `你好，请问你是谁？`）。
+5. 能正常回复，说明已经接通。
 
 ---
 
@@ -130,11 +130,11 @@ Cherry Studio 对 OpenAI 兼容协议的支持非常友好。我们可以通过�
 
 ### Q2: 提示额度不足 (Quota Insufficient)？
 
-- 这说明你在 New API 创建的令牌额度已耗尽，或者 New API 绑定的渠道余额不足。请前往 New API 后台检查令牌剩余额度以及渠道健康状态。
+通常是你在 New API 创建的令牌额度用完了，或者绑定的渠道余额不足。去 New API 后台看下令牌剩余额度和渠道状态就行。
 
 ### Q3: 为什么部分模型无法使用流式传输（打字机效果）？
 
-- 大部分主流模型都支持流式输出。如果在 Cherry Studio 中打字机效果失效，请检查 New API 的渠道配置，并确保在 Cherry Studio 的模型设置中没有关闭流式传输选项。
+大部分主流模型都支持流式输出。如果失效了，先检查 New API 的渠道配置，再确认 Cherry Studio 模型设置里没关掉流式传输。
 
 ---
 

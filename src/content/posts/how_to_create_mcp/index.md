@@ -1,7 +1,7 @@
 ---
 title: '手把手教你用Python构建一个MCP天气服务器：从零基础到SSE与Streamable HTTP实战'
 published: 2026-03-25
-description: '手把手教你用Python构建一个MCP天气服务器：从零基础到SSE与Streamable HTTP实战'
+description: '记录如何用 Python 和 FastMCP 搭建一个接入和风天气 API 的 MCP 服务器，并支持在 stdio、SSE 与 Streamable HTTP 三种传输协议之间切换。'
 image: ''
 tags: ['MCP', 'Python', 'FastMCP', 'AI', '实战']
 category: 'AI'
@@ -24,8 +24,8 @@ seriesOrder: 1
 - [准备工作：十分钟搞定环境](#准备工作十分钟搞定环境)
 - [Step 1：搭建最基础的FastMCP骨架](#step-1搭建最基础的fastmcp骨架)
 - [Step 2：接入和风天气API](#step-2接入和风天气api)
-- [Step 3：给MCP加点料——完整代码](#step-3给mcp加点料完整代码)
-- [Step 4：传输协议的切换——SSE vs Streamable HTTP](#step-4传输协议的切换sse-vs-streamable-http)
+- [Step 3：注册 MCP 工具函数（完整代码）](#step-3注册-mcp-工具函数完整代码)
+- [Step 4：传输协议的切换（SSE vs Streamable HTTP）](#step-4传输协议的切换sse-vs-streamable-http)
 - [测试与调试](#测试与调试)
 - [写在最后](#写在最后)
 
@@ -33,21 +33,19 @@ seriesOrder: 1
 
 ## MCP到底是个啥玩意儿？
 
-如果你还在为每个AI模型写单独的API适配代码而头秃，那么Model Context Protocol（MCP）就是你想要的解药。简单来说，MCP就是AI世界的“USB-C接口”——一个统一的标准，让大语言模型（LLM）能够以一致的方式调用外部工具、读取数据资源，而不用管底层用的是什么模型、什么框架。
+如果不想给每个 AI 模型单独写一套工具适配代码，Model Context Protocol（MCP）就是用来统一这件事的。它常被比作 AI 世界的“USB-C 接口”：用一套标准协议（基于 JSON-RPC 2.0 双向通信），让不同模型和客户端以一致的方式调用外部工具、读取数据。
 
-MCP的核心设计借鉴了经典的客户端-服务器架构，通过标准化的JSON-RPC 2.0消息格式实现双向通信。你可以把它想象成AI的“万能插座”：AI应用（Host）通过MCP服务器（Server）连接各种能力（Tools、Resources、Prompts），就像用同一个USB-C线插不同的设备。
+一个 MCP 服务器主要包含三个组件：
 
-对于一个MCP服务器来说，它主要包含三个核心组件：
-
-- **Tools（工具）** ：AI模型可以直接调用的函数，比如“获取当前天气”、“发送邮件”。这是最常用的组件，也是我们今天的重点。
-- **Resources（资源）** ：可被读取的结构化数据，比如配置文件、数据库记录。
-- **Prompts（提示词）** ：预定义的提示模板，帮助AI更好地理解用户意图。
+- Tools（工具）：AI 模型可以直接调用的函数，比如“获取当前天气”“发送邮件”。这也是最常用、本文主要写的部分。
+- Resources（资源）：可被读取的结构化数据，比如配置文件、数据库记录。
+- Prompts（提示词）：预定义的提示模板，用来约束特定场景下的交互方式。
 
 ---
 
 ## 准备工作：十分钟搞定环境
 
-咱们走最快、最稳的路线。不搞花里胡哨，直接开干。
+直接按最省事的方式把环境搭起来。
 
 ### Python环境
 
@@ -109,7 +107,7 @@ weather-mcp-server/
 QWEATHER_API_KEY=你的API_KEY
 ```
 
-**友情提示：千万不要把API Key硬编码在代码里，更不要传到GitHub上——别问我怎么知道的。**
+注意不要把 API Key 硬编码进代码里，也别不小心提交到 GitHub 上。
 
 ---
 
@@ -142,7 +140,7 @@ if __name__ == "__main__":
 
 ## Step 2：接入和风天气API
 
-接下来才是重头戏——把真正的天气数据塞进来。
+接下来把真实的天气接口接进来。
 
 和风天气的实时天气API接口地址是：`https://devapi.qweather.com/v7/weather/now`
 
@@ -198,7 +196,7 @@ def fetch_weather(location_id: str) -> dict:
 
 ---
 
-## Step 3：注册 MCP 工具函数——完整代码
+## Step 3：注册 MCP 工具函数（完整代码）
 
 接下来用 `@mcp.tool()` 装饰器把天气查询函数暴露成客户端可以直接调用的 Tool：
 
@@ -342,9 +340,9 @@ if __name__ == "__main__":
 
 ---
 
-## Step 4：传输协议的切换——SSE vs Streamable HTTP
+## Step 4：传输协议的切换（SSE vs Streamable HTTP）
 
-前面我们用的是`transport='stdio'`（标准输入输出），适合本地调试，但MCP真正的威力在于支持多种传输协议。下面详细展开SSE和Streamable HTTP两种模式的切换方法。
+前面用的是 `transport='stdio'`（标准输入输出），适合本地调试；如果要把服务独立跑起来给多个客户端连，就需要看 SSE 和 Streamable HTTP 这两种传输协议。
 
 ### 为什么要关心传输协议？
 
@@ -358,7 +356,7 @@ MCP客户端和服务器之间的通信方式有几种选择，各有各的适�
 
 MCP的SSE模式允许服务器作为一个独立运行的进程，支持多个客户端的灵活连接和断开，解决了stdio模式下“一个客户端绑定一个服务器进程”的强耦合问题。在SSE模式下，客户端通过EventSource对象与服务器建立持久连接，服务器通过该连接持续推送数据。
 
-而**Streamable HTTP**是MCP协议在2025年3月推出的重要新特性，它是对SSE的一次重大升级。Streamable HTTP基于HTTP协议实现了真正的双向流式数据传输——传统HTTP就像是一次性送水的“桶装水服务”，每次只能送一整桶；Streamable HTTP则像是“自来水管道”，可以持续不断地输送数据，而且可以双向流动。
+而 Streamable HTTP 是 MCP 协议在 2025 年 3 月引入的新传输方式，用来替代 SSE 的局限。它基于 HTTP 实现了双向流式数据传输：如果说普通 HTTP 是一次性送一桶水，Streamable HTTP 更像管道，可以按需持续传输，而且支持双向通信。
 
 ### SSE模式的实现
 
@@ -392,10 +390,10 @@ Streamable HTTP与SSE相比有几个关键优势：
 | 通信方向 | 仅服务器→客户端 | **双向通信** |
 | 断点续传 | ❌ | ✅ |
 | 无状态设计 | ❌ | ✅，适合Serverless部署 |
-| 防火墙/代理兼容性 | 长连接可能被终止 | **完美兼容** |
+| 防火墙/代理兼容性 | 长连接可能被终止 | 兼容性较好 |
 | 企业级部署 | 有限 | 原生支持 |
 
-Streamable HTTP在MCP中的核心价值在于：**单一端点 + 动态升级机制**。客户端通过HTTP POST请求发送JSON-RPC格式的消息，服务器可以根据需要返回单一JSON响应，也可以启动SSE流实现持续交互。这种设计特别适合需要持续交换上下文或进行多轮对话的大模型应用场景。
+Streamable HTTP 的重点在于单一端点加上按需升级机制：客户端用 HTTP POST 发 JSON-RPC 消息，服务器可以回单个 JSON 响应，也可以切到 SSE 流继续推送。多轮交互或长任务场景下会顺手很多。
 
 ### 统一切换的便捷设计
 
@@ -505,13 +503,13 @@ curl -X POST http://localhost:8000/mcp \
 
 ---
 
-## 📚 参考链接
+## 参考链接
 
 - [和风天气开发服务](https://dev.qweather.com/)：API文档和注册入口
-- [MCP官方文档](https://modelcontextprotocol.io/)：协议规范和最佳实践
+- [MCP官方文档](https://modelcontextprotocol.io/)：协议规范和参考文档
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)：官方Python实现
 - [MCP Inspector使用指南](https://modelcontextprotocol.io/docs/tools/inspector)：调试工具的使用方法
 
 ---
 
-**💡 小贴士**：如果你想把这个服务器部署到云端，记得把`.env`里的API Key换成环境变量，`transport`选`streamable-http`模式，配合反向代理（Nginx/Caddy）和负载均衡，直接就是企业级的生产配置。
+小贴士：如果要部署到云端，把 `.env` 里的 API Key 改成环境变量，`transport` 选 `streamable-http` 模式，前面再挂一层反向代理（Nginx 或 Caddy）和必要的鉴权，基本就能稳定跑起来。

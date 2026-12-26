@@ -2,13 +2,13 @@
 title: "ZooCode 使用指南：安装、配置与快速上手"
 published: 2026-06-02
 updated: 2026-06-06
-description: "ZooCode 使用指南：从 VS Code 扩展安装、侧边栏布局调整，到 OpenAI Compatible 提供商、BIRD API 地址与 API Key 配置，再到模型选择和测试对话，帮助你快速完成 AI 编程助手的基础配置。"
+description: "记录 ZooCode 在 VS Code 中的安装、侧边栏调整，以及 OpenAI Compatible（以 BIRD API 为例）的地址、密钥、模型选择和测试步骤。"
 image: './images/cover.png'
 tags: ["ZooCode", "VSCode", "AI编程", "BIRD API", "OpenAI Compatible"]
 category: "技术教程"
 draft: false
 lang: "zh-CN"
-excerpt: "手把手配置 ZooCode：安装扩展、移动聊天侧边栏、填写 API 地址和密钥、选择模型并发送第一条测试消息。"
+excerpt: "ZooCode 基础配置步骤：安装扩展、把聊天栏移到右侧、填写 API 地址和密钥、选模型并发送测试消息。"
 keywords:
   [
     "ZooCode 使用指南",
@@ -29,17 +29,13 @@ author: "FreeBird"
 
 # ZooCode 使用指南：安装、配置与快速上手
 
-> 如果你需要一个稳定的 AI API 提供平台，可以尝试由我运行并维护的 **BIRD API**。
->
-> 👉 [AI LLM](https://llmai.freebird2913.tech)
->
-> 如果它对你有帮助，也欢迎支持一下。
+> 如果需要一个 AI API 平台，可以试试我自己维护的 **BIRD API**：[AI LLM](https://llmai.freebird2913.tech)。
 
 ---
 
-## 📌 本文你会完成什么
+## 本文会走一遍哪些步骤
 
-这篇文章会带你从零开始完成 ZooCode 的基础配置。完成后，你就可以在 VS Code 中直接使用 AI 助手进行提问、写代码、改代码和排查问题。
+这篇按顺序走完 ZooCode 的基础配置，配好之后就能在 VS Code 里提问、写代码、改代码和排查问题了。
 
 | 步骤 | 内容                | 目标                         |
 | ---- | ------------------- | ---------------------------- |
@@ -49,20 +45,19 @@ author: "FreeBird"
 | 4    | 选择模型            | 指定实际使用的 AI 模型       |
 | 5    | 发送测试消息        | 确认配置可用                 |
 
-## ✅ 准备工作
+## 准备工作
 
-开始之前，请先准备好以下内容：
+开始前先准备好：
 
-- 已安装 **Visual Studio Code**；
-- 网络环境可以正常访问你的 API 服务；
-- 已获取可用的 **API Key**；
-- 如果使用 BIRD API，请提前登录网页端获取密钥。
+- Visual Studio Code
+- 能正常访问 API 服务的网络
+- 可用的 API Key（如果用 BIRD API，提前去网页端复制）
 
 > 本文以 **OpenAI Compatible** 提供商和 **BIRD API** 为例。其他兼容 OpenAI API 格式的平台也可以参考同样的思路进行配置。
 
 ---
 
-## 🧩 一、安装 ZooCode 插件
+## 一、安装 ZooCode 插件
 
 ### 1. 打开扩展市场
 
@@ -92,7 +87,7 @@ ZooCode
 
 ---
 
-## 🧭 二、将聊天页面移动到右侧
+## 二、将聊天页面移动到右侧
 
 默认情况下，插件页面可能位于左侧。为了让代码区域和聊天区域同时可见，建议把 ZooCode 聊天面板移动到右侧。
 
@@ -116,7 +111,7 @@ ZooCode
 
 ---
 
-## ⚙️ 三、配置 ZooCode API
+## 三、配置 ZooCode API
 
 ### 1. 选择 OpenAI Compatible 提供商
 
@@ -145,7 +140,7 @@ https://llmai.freebird2913.tech/v1
 | Provider     | `OpenAI Compatible`                  | 使用 OpenAI 兼容格式 |
 | Base URL     | `https://llmai.freebird2913.tech/v1` | BIRD API 接口地址    |
 | API Key      | 你的密钥                             | 在网页端获取         |
-| Group / 分组 | `auto`                               | 推荐自动选择，更省心 |
+| Group / 分组 | `auto`                               | 自动选择             |
 
 ### 3. 获取并填写 API Key
 
@@ -157,7 +152,7 @@ API 密钥需要在网页端获取。进入 BIRD API 页面后，找到密钥管
 
 ---
 
-## 🤖 四、配置模型
+## 四、配置模型
 
 完成 API 地址和密钥配置后，就可以选择模型了。
 
@@ -179,17 +174,13 @@ gpt-5.5
 
 > 如果列表没有立刻出现，可以等待几秒后重试，或者检查 API 地址和 API Key 是否填写正确。
 
-## 💾 五、保存配置
+## 五、保存配置
 
-完成上面的配置后，务必点击保存。
-
-> **重要提醒：记得保存！！！**
->
-> 如果没有保存配置，关闭窗口或切换页面后，刚刚填写的 API 地址、密钥和模型可能不会生效。
+改完上面几项后记得点保存，否则关掉窗口或切页面后配置可能不会生效。
 
 ---
 
-## 🧪 六、发送测试消息（可选但推荐）
+## 六、发送测试消息（可选）
 
 为了确认配置是否成功，建议发送一条测试消息。
 
@@ -213,7 +204,7 @@ gpt-5.5
 
 ---
 
-## 🧰 常见问题排查
+## 常见问题排查
 
 ### 模型列表加载不出来怎么办？
 
@@ -245,6 +236,6 @@ gpt-5.5
 
 ---
 
-## 🚀 小结
+## 小结
 
 配好 Base URL、API Key 并点下保存后，ZooCode 基本就可以直接投入日常开发了。平时如果只是排查问题或读代码，先切到 `Ask` 模式确认思路；需要真正落盘改文件时再切回编辑模式，用起来会更稳妥。

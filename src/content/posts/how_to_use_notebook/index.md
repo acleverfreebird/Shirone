@@ -1,7 +1,7 @@
 ---
 title: 如何使用Jupyter Notebook
 published: 2025-08-13
-description: 'Jupyter Notebook完整入门教程：零基础学习交互式Python编程环境，从Anaconda安装配置到创建第一个Notebook项目，详细讲解代码单元格使用、Markdown文档编写、数据可视化实战案例、matplotlib绘图技巧、常用快捷键操作等内容，配合实战演示轻松上手数据分析和科学计算。'
+description: 'Jupyter Notebook 入门笔记：安装 Anaconda、创建 Notebook、区分代码和 Markdown 单元格、用 matplotlib 画一张简单折线图，以及几个常见问题排查。'
 image: ''
 tags: ['Python', 'Jupyter Notebook', 'Anaconda', '数据分析', '可视化']
 category: 'Python'
@@ -36,11 +36,11 @@ Python Notebook需要Python环境支持，最简便的方法是安装**Anaconda*
 2. **macOS**：从启动台找到"Anaconda Navigator"
 3. 在Navigator界面中，找到"Jupyter Notebook"，点击"Launch"（启动）
 
-稍等片刻，浏览器会自动打开Notebook界面，恭喜你！已经成功迈出第一步！
+稍等片刻，浏览器会自动打开 Notebook 界面。
 
 ## 三、认识Notebook界面
 
-当你看到这个界面，不要紧张，我们一步步来认识它：
+打开界面后，主要区域如下：
 
 ![Notebook界面示意图]
 （实际使用时会显示你的文件列表，这里用文字描述主要区域）
@@ -54,7 +54,7 @@ Python Notebook需要Python环境支持，最简便的方法是安装**Anaconda*
 
 ### 3.2 最重要的概念：单元格（Cell）
 
-想象你的笔记本被分成了很多小格子，每个格子就是一个**单元格**。有两种常用单元格：
+Notebook 页面由一个个格子组成，每个格子就是一个单元格，常用的有两种：
 
 - **代码单元格**：用来写Python代码（左边有`In [ ]:`标记）
 - **Markdown单元格**：用来写文字说明（像现在你看到的这段文字）
@@ -76,7 +76,7 @@ Python Notebook需要Python环境支持，最简便的方法是安装**Anaconda*
    ```
 
 2. **运行代码**：有三种简单方法
-   - 点击工具栏上的 **▶️ 运行按钮**
+   - 点击工具栏上的 **运行按钮**
    - 按键盘快捷键 **Shift + Enter**（按住Shift键，再按Enter键）
    - 菜单选择：Cell → Run Cells
 
@@ -85,7 +85,7 @@ Python Notebook需要Python环境支持，最简便的方法是安装**Anaconda*
    Hello World! 你好，世界！
    ```
 
-恭喜！你已经成功运行了第一段Python代码！🎉
+运行后单元格下方就会输出 `Hello World! 你好，世界！`。
 
 ### 4.3 添加和编辑单元格
 
@@ -140,9 +140,9 @@ Markdown是一种简单的文字排版语法，用它可以让你的笔记变得
 ![猫咪图片](https://example.com/cat.jpg)  <!-- 图片 -->
 ```
 
-## 六、实战案例：绘制你的第一个图表
+## 六、小例子：绘制一张折线图
 
-让我们用Notebook做个有趣的小项目——绘制一个漂亮的折线图！
+下面用 Notebook 和 matplotlib 画一个简单的折线图。
 
 ### 6.1 准备工作
 
@@ -180,9 +180,9 @@ plt.grid(True, linestyle='--', alpha=0.7)
 plt.show()
 ```
 
-运行后，你会看到一个漂亮的折线图！是不是很有成就感？
+运行后就会在单元格下方直接看到生成的折线图。
 
-## 七、常见问题解决（新手必备）
+## 七、常见问题排查
 
 ### 7.1 忘记安装Anaconda怎么办？
 

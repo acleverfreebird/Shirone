@@ -2,13 +2,13 @@
 title: 'Python Requests库完全指南'
 author: 'freebird2913'
 published: 2025-10-19T01:12:00.000Z
-description: 'Python Requests库完全指南2025：从基础到高级的HTTP请求教程，详细讲解GET/POST请求方法、参数传递、身份认证机制、Session会话管理、Cookies处理、文件上传下载、超时重试策略、代理服务器配置、SSL证书验证等完整内容，配合GitHub API、网页爬虫等实战案例帮助掌握网络编程技能。'
+description: '整理 Python Requests 库的常用写法：GET/POST 请求、响应解析、请求头与认证、Session、Cookies、文件上传下载、超时重试、代理、SSL 和异常处理，附带几个小例子。'
 image: ''
 tags: ['Python', 'Requests', 'HTTP', 'API', 'Web爬虫']
 category: 'Python教程'
 draft: false
 lang: 'zh-CN'
-excerpt: '本文将全面介绍Python Requests库的使用方法，包括安装、基本请求、高级功能、会话管理、错误处理等内容，帮助你掌握HTTP请求的最佳实践。'
+excerpt: '整理 Python Requests 库的日常用法，包括基本请求、Session、Cookies、超时重试和异常处理。'
 keywords: ['Python', 'Requests', 'HTTP请求', 'API调用', 'Web爬虫']
 readingTime: 20
 series: 'Python实用库'
@@ -21,7 +21,7 @@ seriesOrder: 1
 
 ## 2. 安装Requests
 
-使用pip安装Requests非常简单：
+用 pip 安装即可：
 
 ```bash
 pip install requests
@@ -539,11 +539,11 @@ client = APIClient('https://api.example.com', api_key='your_api_key')
 users = client.get('users', params={'page': 1})
 ```
 
-## 14. 最佳实践
+## 14. 几个常用习惯
 
 ### 14.1. 使用会话对象
 
-对于多个请求，使用 [`Session`](requests.Session) 对象可以提高性能：
+连续发多个请求时，复用 [`Session`](requests.Session) 对象可以省掉重复建连接的开销：
 
 ```python
 # 不推荐：每次创建新连接
@@ -558,7 +558,7 @@ with requests.Session() as session:
 
 ### 14.2. 设置合理的超时
 
-始终设置超时，避免程序无限等待：
+请求里最好都带上 `timeout`，防止程序一直卡住：
 
 ```python
 # 推荐
@@ -570,7 +570,7 @@ response = requests.get('https://api.github.com')  # 可能永久阻塞
 
 ### 14.3. 处理异常
 
-始终处理可能的异常：
+外层记得捕获常见请求异常：
 
 ```python
 try:
@@ -599,7 +599,7 @@ with open('file.zip', 'wb') as f:
 
 ### 14.5. 设置User-Agent
 
-许多网站会检查User-Agent，建议设置合适的值：
+不少网站会检查 User-Agent，爬网页或调某些接口时最好显式加上：
 
 ```python
 headers = {

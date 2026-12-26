@@ -1,13 +1,13 @@
 ---
 title: 'ArchLinux 桌面环境安装配置教程'
 published: 2025-08-15
-description: 'ArchLinux桌面环境完整配置教程：详细讲解KDE Plasma桌面安装、SDDM显示管理器配置、Fcitx5中文输入法设置、Timeshift系统备份、用户权限管理、archlinuxcn源配置、常用软件安装等内容，将Arch打造成功能完善的日常使用系统，适合Linux桌面用户。'
+description: 'Arch Linux 桌面环境配置记录：普通用户与 sudo、archlinuxcn 源、KDE Plasma、SDDM、Fcitx5 中文输入法、Timeshift 快照和 grub-btrfs。'
 image: ''
 tags: ['ArchLinux', 'KDE Plasma', 'Fcitx5', 'Linux桌面', '系统配置']
 category: 'Linux'
 draft: false
 lang: 'zh-CN'
-excerpt: 'ArchLinux 基础安装后的关键步骤：安装 KDE Plasma 桌面环境、配置用户权限、中文输入法和系统优化，让你的 Arch Linux 成为真正可用的日常操作系统。'
+excerpt: 'ArchLinux 基础安装后的步骤：建普通用户、装 KDE Plasma 桌面、配 Fcitx5 输入法和 Timeshift 快照，配完基本能当日常系统用。'
 keywords: ['ArchLinux桌面', 'KDE Plasma', 'Fcitx5输入法', 'SDDM', 'Timeshift备份', 'Linux桌面配置']
 readingTime: 20
 series: 'ArchLinux安装系列'
@@ -23,7 +23,7 @@ seriesOrder: 2
 
 ### 0. 确保系统为最新
 
-如果你的系统已经有一段时间没有更新，首先需要更新系统到最新状态：
+如果基础系统装完已经隔了一段时间，先更新一下：
 
 ```bash
 pacman -Syu  # 升级系统中全部包
@@ -33,7 +33,7 @@ pacman -Syu  # 升级系统中全部包
 
 ### 1. 配置 root 账户的默认编辑器
 
-默认情况下，Arch Linux 在一些终端编辑场景会调用 `vi` 编辑器，但我们推荐使用 `vim`。通过以下命令配置默认编辑器：
+默认有些终端命令会调用 `vi`，顺手改成 `vim`：
 
 ```bash
 vim ~/.bash_profile
@@ -49,7 +49,7 @@ export EDITOR='vim'
 
 ### 2. 准备非 root 用户
 
-为了系统安全，我们不应该直接使用 root 用户进行日常操作。通过以下命令创建一个新用户（将 `myusername` 替换为你的用户名）：
+平时别直接用 root 操作，建个普通用户（把 `myusername` 换成自己的用户名）：
 
 ```bash
 useradd -m -G wheel -s /bin/bash myusername
@@ -69,7 +69,7 @@ passwd myusername
 
 ![add-user](https://arch.icekylin.online/assets/desktop-env-and-app_add-user.DgpktZvJ.png)
 
-接下来配置 sudo 权限，使用以下命令编辑 sudoers 文件：
+接下来配 sudo 权限，编辑 sudoers 文件：
 
 ```bash
 EDITOR=vim visudo
@@ -83,7 +83,7 @@ EDITOR=vim visudo
 
 ![visudo](https://arch.icekylin.online/assets/desktop-env-and-app_visudo.CeiBPPKk.png)
 
-保存并退出 vim 编辑器。
+保存并退出。
 
 ### 3. 开启 32 位支持库与 Arch Linux 中文社区仓库
 
@@ -119,7 +119,7 @@ pacman -Syyu
 
 ### 4. 安装 KDE Plasma 桌面环境
 
-对于新手，我们推荐安装 KDE Plasma 桌面环境。执行以下命令安装相关软件包：
+这里装 KDE Plasma 桌面环境：
 
 ```bash
 pacman -S plasma-meta konsole dolphin  # plasma-meta 元软件包、konsole 终端模拟器和 dolphin 文件管理器
@@ -137,7 +137,7 @@ pacman -S plasma-workspace xdg-desktop-portal
 
 ### 5. 配置并启动显示管理器 sddm
 
-安装完成后，需要启用并启动 sddm 显示管理器：
+装完启用 sddm 登录界面：
 
 ```bash
 systemctl enable sddm  # 设置开机自启
@@ -146,7 +146,7 @@ systemctl start sddm   # 立即启动显示管理器，或使用 reboot 命令�
 
 ![sign-in](https://arch.icekylin.online/assets/desktop-env-and-app_sign-in.CFfySfXc.png)
 
-输入之前创建的新用户密码并回车，即可登录桌面环境：
+输入刚才建的用户密码回车，就能进桌面了：
 
 ![desktop](https://arch.icekylin.online/assets/desktop-env-and-app_desktop.b_j8eMIz.png)
 
@@ -189,7 +189,7 @@ sudo pacman -S yay  # AUR 助手
 
 ### 7. 检查家目录
 
-检查家目录下的常见目录是否已创建，若没有则手动创建：
+看看家目录下的常用目录在不在，没有就生成一下：
 
 ```bash
 cd ~
@@ -274,7 +274,7 @@ GLFW_IM_MODULE=ibus
 
 ![fcitx5_step-5](https://arch.icekylin.online/assets/desktop-env-and-app_fcitx5-5.Bl6PqI9c.png)
 
-注销并重新登录，现在你应该可以在各个软件中输入中文了：
+注销重登录后，应该就能在各个软件里输中文了：
 
 ![fcitx5_step-6](https://arch.icekylin.online/assets/desktop-env-and-app_fcitx5-6.Dl7PclS5.png)
 
@@ -304,7 +304,7 @@ sudo pacman -S timeshift
 sudo systemctl enable --now cronie.service
 ```
 
-打开 Timeshift，第一次启动会自动启动设置向导。
+打开 Timeshift，首次启动会进入设置向导。
 
 #### 12-1. 若使用 Btrfs 文件系统
 

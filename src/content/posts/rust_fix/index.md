@@ -1,57 +1,38 @@
 ---
 title: "Rust 1.93.1 发布：三个 Bug 修了，建议赶紧升级"
 published: 2026-02-27
-description: 'Rust 1.93.1 发布：修复 1.93.0 的三个坑——rustfmt 崩溃（ICE）、Clippy panicking_unwrap 误报、wasm32-wasip2 文件描述符泄漏。用 rustup update stable 即可无痛升级，建议尽快更新。'
+description: 'Rust 1.93.1 发布，修复了 1.93.0 引入的三个问题：rustfmt 崩溃（ICE）、Clippy panicking_unwrap 误报和 wasm32-wasip2 文件描述符泄漏，可通过 rustup update stable 升级。'
 tags: ["Rust", "编译器"]
 category: "技术教程"
 draft: false
 lang: "zh-CN"
 ---
 
-## 一句话总结
+Rust 1.93.1 是个小版本，主要修掉了 1.93.0 引入的三个问题。还在用 1.93.0 的话，直接跑 `rustup update stable` 升上去就行。
 
-Rust 团队刚发布了 1.93.1 小版本，专门修 1.93.0 搞出来的三个坑。已经在用 Rust 的同学，直接跑 `rustup update stable` 升级就行，完全无痛。
+## 修复内容
 
----
+### 1. rustfmt 崩溃（ICE）
 
-## 到底修了啥？
+1.93.0 在处理部分关键字时会触发编译器内部错误（ICE），rustfmt 格式化代码时比较容易撞上。1.93.1 修掉了这个关键字处理问题。
 
-### 1. rustfmt 崩溃问题 —— 编译器不再"抽风"
+### 2. Clippy `panicking_unwrap` 误报
 
-**之前的问题：** 1.93.0 里有个诡异的 bug，编译器在处理某些关键字时会直接"宕机"（专业术语叫 ICE，Internal Compiler Error）。rustfmt（就是那个帮你自动格式化代码的工具）特别容易中招，用着用着就崩了，体验极差。
+`panicking_unwrap` 规则本来用于提示可能 panic 的 `unwrap`，但 1.93.0 遇到隐式解引用（比如智能指针自动转成普通引用）时会误报。1.93.1 修正了这个判断逻辑。
 
-**现在：** 团队把编译器的关键字处理逻辑理顺了，rustfmt 不会再莫名其妙崩溃，代码格式化终于可以安心用了。
+### 3. `wasm32-wasip2` 文件描述符泄漏
 
----
+1.93.0 更新的部分 WebAssembly 相关底层依赖在 `wasm32-wasip2` 目标上会导致文件描述符泄漏，程序长时间运行或频繁读写文件时可能耗尽资源。1.93.1 回退了有问题的依赖。
 
-### 2. Clippy 误报警报 —— 少点"狼来了"
+不过官方公告提到，这一项只修复了 rustup 分发的官方工具链；自建工具链的话需要自行核查对应依赖。
 
-**之前的问题：** Clippy 有个叫 `panicking_unwrap` 的检查规则，本来是想提醒你"这里 unwrap 可能会 panic，小心点"。但 1.93.0 里它太敏感了，遇到隐式解引用（比如智能指针自动转普通引用）就乱报警，实际上那些代码根本没问题。
-
-**现在：** 修复了判断逻辑，Clippy 变得更聪明，不会再对安全的代码瞎嚷嚷，减少了一堆让人头疼的误报。
-
----
-
-### 3. WASM 文件泄漏 —— 资源不再"偷偷溜走"
-
-**之前的问题：** 1.93.0 更新了一些 WebAssembly 相关的底层依赖，结果在 `wasm32-wasip2` 目标（简单说就是一种运行 WASM 的方式）上出现了文件描述符泄漏。如果你的 WASM 程序跑久了或者频繁操作文件，可能会把系统资源耗尽。
-
-**现在：** 团队把有问题的依赖回退了。不过要注意，**这只是修了 rustup 官方分发的版本**。如果你是自己搭的工具链，得检查一下你自己的依赖有没有这个问题。
-
----
-
-## 怎么升级
+## 升级
 
 ```bash
 rustup update stable
 ```
 
-就这一行，搞定。特别是如果你：
-- 经常用 rustfmt 格式化代码
-- 开 Clippy 严格模式写代码  
-- 在搞 WebAssembly 项目
-
-那更建议马上升级，免得被这几个 bug 恶心到。
+常用 rustfmt、开了较严格 Clippy 检查，或者在维护 WebAssembly 项目的话，升一下更稳妥。
 
 ---
 
