@@ -296,7 +296,7 @@ transaction_logfile /var/log/btrbk.log
 # 锁文件防止重复运行
 lockfile /run/lock/btrbk.lock
 
-# 压缩传输（使用 zstd）
+# 跳过子卷下的嵌套子卷，只备份目标子卷本身
 preserve_children    no
 snapshot_dir         .btrbk_snapshots
 
@@ -552,7 +552,8 @@ TIMELINE_LIMIT_MONTHLY="12"
 sudo btrfs filesystem defrag -crz /
 
 # 查看压缩统计
-sudo btrfs filesystem show -s /
+# 查看挂载的子卷与文件系统信息
+sudo btrfs filesystem show /
 ```
 
 ### 7.3 btrbk 邮件通知

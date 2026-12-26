@@ -452,7 +452,7 @@ netlify deploy --prod
 对于非技术用户，可以考虑集成：
 
 - **Decap CMS**（原Netlify CMS）
-- **Forestry**
+- **TinaCMS**（原 Forestry，已升级更名）
 - **Sanity**
 
 ### 多语言支持

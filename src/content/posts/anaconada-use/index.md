@@ -74,7 +74,7 @@ Anaconda 是面向数据科学、机器学习和 Python 开发的发行版，集
 3. 安装方式选 **"Just Me"**（仅当前用户），不需要管理员权限，也少一些权限问题，然后点 **"Next"**。
 4. 选择安装路径。不建议放 C 盘，Anaconda 本体加后续的包很占空间，可以直接把盘符改成 `D:\Anaconda3`。
 5. 高级选项把下面两项勾上，然后点 **"Install"**：
-   - **"Add Anaconda3 to my PATH environment variable"**：方便在任意终端里直接调用 `conda` 命令。
+   - **"Add Anaconda3 to my PATH environment variable"**：勾选后可在任意终端直接调用 `conda`（官方近年默认不推荐勾选，因为可能与系统已有 Python 冲突；如果不用 Anaconda Prompt 而想在普通终端里用，再按需勾选）。
    - **"Register Anaconda3 as my default Python"**：把 Anaconda 设为系统默认 Python。
 6. 等进度条走完后，取消勾选 "Learn about Anaconda Cloud"，点 **"Finish"**。
 
@@ -205,17 +205,17 @@ EOF
 **示例：创建一个数据分析环境**
 
 ```bash
-# 创建一个名为"数据分析"的虚拟环境，使用 Python 3.10
-conda create -n 数据分析 python=3.10
+# 创建一个名为 data-analysis 的虚拟环境，使用 Python 3.10（建议用英文名，避免部分库的中文路径兼容问题）
+conda create -n data-analysis python=3.10
 
 # 激活刚刚创建的环境
-conda activate 数据分析
+conda activate data-analysis
 
 # 在这个环境中安装数据分析常用的包
 pip install pandas matplotlib seaborn jupyter
 ```
 
-激活后命令行提示符前面会多一个 `(数据分析)` 前缀，表示接下来的安装和运行都在这个环境里进行。
+激活后命令行提示符前面会多一个 `(data-analysis)` 前缀，表示接下来的安装和运行都在这个环境里进行。
 
 ### 3.2 使用 Conda 安装、更新和卸载软件包
 

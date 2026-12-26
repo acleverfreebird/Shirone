@@ -132,7 +132,7 @@ const result = {
 
 ### 1. 修复总浏览量API
 
-修改 [`getTotalPageviews`](cloudflare-worker/umami-stats-proxy.js:82) 函数：
+修改 `getTotalPageviews`（`cloudflare-worker/umami-stats-proxy.js:82`） 函数：
 
 ```javascript
 async function getTotalPageviews(request) {
@@ -190,7 +190,7 @@ async function getTotalPageviews(request) {
 
 ### 2. 修复页面浏览量API
 
-修改 [`getPagePageviews`](cloudflare-worker/umami-stats-proxy.js:135) 函数：
+修改 `getPagePageviews`（`cloudflare-worker/umami-stats-proxy.js:135`） 函数：
 
 ```javascript
 async function getPagePageviews(request, pageUrl) {

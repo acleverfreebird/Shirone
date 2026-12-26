@@ -74,7 +74,7 @@ sudo sh -c "cat /dev/null > $(docker inspect --format='{{.LogPath}}' <容器名�
 
 ### 3.2 方法二：使用脚本批量清理
 
-创建一个清理脚本 [`cleanup-docker-logs.sh`](cleanup-docker-logs.sh):
+创建一个清理脚本 `cleanup-docker-logs.sh`:
 
 ```bash
 #!/bin/bash
@@ -156,7 +156,7 @@ sudo systemctl start docker
 
 ### 4.3 方法三：一键清理脚本
 
-创建紧急清理脚本 [`emergency-cleanup.sh`](emergency-cleanup.sh):
+创建紧急清理脚本 `emergency-cleanup.sh`:
 
 ```bash
 #!/bin/bash
@@ -191,7 +191,7 @@ echo "✓ 紧急清理完成！"
 
 ### 5.1 全局配置
 
-编辑或创建 [`/etc/docker/daemon.json`](/etc/docker/daemon.json):
+编辑或创建 `/etc/docker/daemon.json`:
 
 ```json
 {
@@ -225,7 +225,7 @@ docker run -d \
   nginx
 ```
 
-或在 [`docker-compose.yml`](docker-compose.yml) 中配置：
+或在 `docker-compose.yml` 中配置：
 
 ```yaml
 version: '3.8'
@@ -277,7 +277,7 @@ sudo crontab -e
 
 ### 6.2 使用logrotate
 
-创建 [`/etc/logrotate.d/docker-container`](/etc/logrotate.d/docker-container):
+创建 `/etc/logrotate.d/docker-container`:
 
 ```
 /var/lib/docker/containers/*/*.log {
@@ -295,7 +295,7 @@ sudo crontab -e
 
 ### 7.1 监控脚本
 
-创建监控脚本 [`monitor-docker-logs.sh`](monitor-docker-logs.sh):
+创建监控脚本 `monitor-docker-logs.sh`:
 
 ```bash
 #!/bin/bash
@@ -321,7 +321,7 @@ fi
 ## 8. 常见问题
 
 **清空日志会影响容器运行吗？**  
-用 [`truncate`](truncate) 截断不会影响容器运行，进程会继续往同一个文件里写。
+用 `truncate` 截断不会影响容器运行，进程会继续往同一个文件里写。
 
 **清空后还能找回吗？**  
 不能，需要留底的话清理前先备份。
@@ -330,7 +330,7 @@ fi
 不会，需要重启或重建容器。
 
 **生产环境日志驱动怎么选？**  
-一般用 [`json-file`](json-file) 配上 `max-size` 和 `max-file` 就够；有集中收集需求再接 [`syslog`](syslog) 或 [`fluentd`](fluentd)。
+一般用 `json-file` 配上 `max-size` 和 `max-file` 就够；有集中收集需求再接 `syslog` 或 `fluentd`。
 
 ## 9. 小结
 

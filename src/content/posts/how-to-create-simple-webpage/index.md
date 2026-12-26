@@ -28,6 +28,7 @@ readingTime: 8
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>我的第一个网页</title>
 </head>
 <body>
@@ -97,6 +98,7 @@ readingTime: 8
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>带样式的网页</title>
     <style>
         body {
@@ -131,6 +133,7 @@ readingTime: 8
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>我的个人主页</title>
     <style>
         body {
