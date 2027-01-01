@@ -31,9 +31,9 @@ Astro 做静态博客比较顺手，主要是下面这几点：
 
 开始前需要装好 Node.js 18.14.1 或更高版本、包管理器（npm / yarn / pnpm）、Git，以及一个代码编辑器（比如 VS Code）。平时用过一点 HTML、CSS、JS、Markdown 和基础 Git 命令就够跟着走下来了。
 
-## 创建Astro项目
+## 创建 Astro 项目
 
-### 方式一：使用官方脚手架
+### 用官方脚手架
 
 ```bash
 # 使用npm
@@ -46,9 +46,9 @@ yarn create astro my-blog
 pnpm create astro my-blog
 ```
 
-### 方式二：从博客模板开始
+### 从博客模板开始
 
-Astro提供了多个官方博客模板：
+Astro 也提供了官方博客模板：
 
 ```bash
 # 使用官方博客模板
@@ -60,15 +60,15 @@ npm create astro@latest my-blog -- --template [template-name]
 
 ### 项目初始化
 
-按照提示完成项目初始化：
+按命令行提示依次选完就行：
 
-1. **项目名称**：输入你的博客项目名称
-2. **模板选择**：选择博客模板或空白项目
-3. **TypeScript支持**：推荐选择"严格"模式
-4. **依赖安装**：选择自动安装依赖
-5. **Git初始化**：选择初始化Git仓库
+1. 输入项目名称
+2. 选择博客模板或空白项目
+3. TypeScript 建议选严格模式
+4. 选择自动安装依赖
+5. 初始化 Git 仓库
 
-## 项目结构解析
+## 目录结构
 
 创建完成后，项目目录结构如下：
 
@@ -98,7 +98,7 @@ my-blog/
 - `src/layouts/`：页面布局模板
 - `public/`：静态资源，构建时直接复制到输出目录
 
-## 配置Astro博客
+## 配置 Astro 博客
 
 ### 基础配置
 
@@ -224,9 +224,9 @@ const { title, description } = Astro.props;
 </html>
 ```
 
-## 高级功能配置
+## RSS、搜索和 SEO
 
-### RSS订阅支持
+### RSS 订阅
 
 安装RSS插件：
 
@@ -257,9 +257,9 @@ export async function GET(context) {
 }
 ```
 
-### 搜索功能集成
+### 站内搜索
 
-使用 Pagefind 添加搜索功能：
+用 Pagefind 加站内搜索：
 
 ```bash
 npm install pagefind
@@ -335,35 +335,31 @@ npm run build
 npm run preview
 ```
 
-## 部署到Netlify
+## 部署到 Netlify
 
-### 方式一：Git集成部署
+### Git 集成部署
 
-1. **创建Git仓库**：
+1. 初始化本地仓库并提交代码：
    ```bash
    git init
    git add .
    git commit -m "Initial commit"
    ```
 
-2. **推送到GitHub**：
+2. 推送到 GitHub：
    ```bash
    git remote add origin https://github.com/your-username/your-blog.git
    git push -u origin main
    ```
 
-3. **连接Netlify**：
-   - 登录 [Netlify](https://www.netlify.com)
-   - 点击"New site from Git"
-   - 连接你的GitHub账户
-   - 选择博客仓库
+3. 在 [Netlify](https://www.netlify.com) 里点击 "New site from Git"，授权 GitHub 账号并选中博客仓库。
 
-4. **配置构建设置**：
+4. 填好构建设置：
    - Build command: `npm run build`
    - Publish directory: `dist`
    - Node version: 18
 
-### 方式二：CLI部署
+### CLI 部署
 
 安装Netlify CLI：
 
@@ -437,23 +433,23 @@ netlify deploy --prod
 2. 检查环境变量配置
 3. 验证依赖项是否完整安装
 
-## 扩展功能建议
+## 常见扩展
 
-### 评论系统集成
+### 评论系统
 
-可以集成以下评论系统：
+常见的静态博客评论方案有：
 
-- **Giscus**：基于GitHub Discussions
-- **Utterances**：基于GitHub Issues
-- **Disqus**：第三方评论服务
+- Giscus（基于 GitHub Discussions）
+- Utterances（基于 GitHub Issues）
+- Disqus（第三方评论服务）
 
-### 内容管理系统
+### 内容管理
 
-对于非技术用户，可以考虑集成：
+如果不想每次都手改 Markdown 文件，也可以考虑接个 CMS：
 
-- **Decap CMS**（原Netlify CMS）
-- **TinaCMS**（原 Forestry，已升级更名）
-- **Sanity**
+- Decap CMS（原 Netlify CMS）
+- TinaCMS（原 Forestry）
+- Sanity
 
 ### 多语言支持
 
@@ -468,7 +464,5 @@ export default defineConfig({
   }
 });
 ```
-
-## 小结
 
 整套流程走下来其实很直接：用 `Content Collections` 管 Markdown 文章，补齐 RSS、Sitemap 和 Pagefind 搜索，再把仓库绑到 Netlify 上自动构建。架子搭好之后基本不用再折腾底层配置，平时往 `src/content/` 里写文章、`git push` 就完事了。

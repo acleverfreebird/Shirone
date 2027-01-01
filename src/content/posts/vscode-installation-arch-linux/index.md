@@ -26,7 +26,7 @@ lang: 'zh-CN'
 
 ## 安装方法
 
-### 方法一：安装 Code - OSS（推荐新手）
+### Code - OSS（官方仓库）
 
 ```bash
 sudo pacman -S code
@@ -34,7 +34,7 @@ sudo pacman -S code
 
 直接从官方仓库装，最省事。
 
-### 方法二：安装微软官方版本
+### Visual Studio Code（微软官方版）
 
 ```bash
 # 安装 yay（如果未安装）
@@ -44,7 +44,7 @@ sudo pacman -S yay
 yay -S visual-studio-code-bin
 ```
 
-### 方法三：安装 VSCodium
+### VSCodium
 
 ```bash
 yay -S vscodium
@@ -64,7 +64,7 @@ yay -S vscodium
 code -n
 ```
 
-## 重要：主题插件权限配置
+## 主题插件权限问题
 
 注意：装修改 VSCode 主题的插件时，有时会报权限错误。可以把目录所有权改给当前用户：
 
@@ -134,7 +134,7 @@ echo "--enable-features=UseOzonePlatform --ozone-platform=wayland" > ~/.config/c
 
 ## 常见问题解决
 
-### 1. 无法将文件移至回收站
+### 无法将文件移至回收站
 设置环境变量来指定删除文件的方式：
 
 ```bash
@@ -142,14 +142,14 @@ export ELECTRON_TRASH=trash-cli
 code
 ```
 
-### 2. KDE 全局菜单失效
+### KDE 全局菜单失效
 安装 `libdbusmenu-glib` 包：
 
 ```bash
 sudo pacman -S libdbusmenu-glib
 ```
 
-### 3. 找不到密钥环
+### 找不到密钥环
 在某些桌面环境（如 i3）中，需要手动指定密钥环。编辑 `argv.json` 文件：
 
 ```json
@@ -158,7 +158,7 @@ sudo pacman -S libdbusmenu-glib
 }
 ```
 
-### 4. 字体模糊问题（HiDPI）
+### 字体模糊问题（HiDPI）
 高分屏字体发虚的话，可以在启动时手动指定缩放比例：
 
 ```bash
@@ -180,7 +180,5 @@ code --force-device-scale-factor=2
   "workbench.colorTheme": "Dark+ (default dark)"
 }
 ```
-
-## 小结
 
 省流选择：如果你依赖 Remote-SSH、Pylance 等微软闭源插件或 GitHub 账号同步，直接用 AUR 装 `visual-studio-code-bin` 最省心；如果想直接走官方仓库 `pacman -S code`，记得补装 `code-marketplace` 来解锁完整扩展市场。

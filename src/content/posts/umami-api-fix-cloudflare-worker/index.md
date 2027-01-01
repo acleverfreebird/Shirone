@@ -14,9 +14,7 @@ series: 'Web开发'
 seriesOrder: 2
 ---
 
-> 记录一次因 Umami API 响应结构变更导致博客浏览量统计全部归零的排查与修复过程。
-
----
+记录一次因 Umami API 响应结构变更导致博客浏览量统计全部归零的排查与修复过程。
 
 ## 问题现象
 
@@ -36,8 +34,6 @@ seriesOrder: 2
 
 这明显不对，后台里其实有不少访问记录。
 
----
-
 ## 问题诊断
 
 ### 初步排查
@@ -47,8 +43,6 @@ seriesOrder: 2
 ### 排查结果
 
 加了调试日志后发现，Umami API 确实返回了数据，只是 Worker 脚本没有提取到。翻了一下 Umami 文档，发现 API 的响应格式变了。
-
----
 
 ## API 格式变化对比
 
@@ -92,8 +86,6 @@ seriesOrder: 2
 
 改动就三处：旧版把数值包在 `value` 字段里，新版直接放在顶层字段，另外多了 `comparison` 对比数据。
 
----
-
 ## 修复方案
 
 ### 问题代码
@@ -125,8 +117,6 @@ const result = {
   timestamp: Date.now(),
 };
 ```
-
----
 
 ## 完整修复步骤
 
@@ -280,8 +270,6 @@ async function setCache(cacheKey, data, ttlSeconds) {
 }
 ```
 
----
-
 ## 修复效果
 
 修复后，API 返回正常数据：
@@ -300,13 +288,9 @@ async function setCache(cacheKey, data, ttlSeconds) {
 
 网站上的统计数据也恢复正常了。
 
----
-
 ## 主要改动
 
 除了把 `.value` 改成直接读取顶层字段之外，这次还顺手做了三处调整：把时间范围从“最近 30 天”改成“所有时间”（从 `2020-01-01` 起），把内存 `Map` 缓存换成了 Cloudflare 的 Cache API（边缘节点之间能共享），并在 `!response.ok` 时带上状态码和响应文本方便后续排查。
-
----
 
 ## 排查思路
 
@@ -347,16 +331,10 @@ async function setCache(cacheKey, data, ttlSeconds) {
    }
    ```
 
----
-
 ## 相关资源
 
 - [Umami API文档](https://umami.is/docs/api)
 - [Cloudflare Workers文档](https://developers.cloudflare.com/workers/)
 - [Cache API文档](https://developers.cloudflare.com/workers/runtime-apis/cache/)
-
----
-
-## 小结
 
 第三方或自托管服务升级后，接口字段常常会在不报错的情况下直接改结构。写中间层 Worker 代理时，最好在解析处同时兼容新旧两种字段格式（例如 `data.pageviews?.value ?? data.pageviews ?? 0`），并在返回空值时保留状态检查，避免把错误的 `0` 写进长效缓存里。

@@ -17,9 +17,7 @@ Arch Linux 软件包新、环境干净，搭 VSCode 写代码挺顺手。刚装�
 
 这篇把自己日常在 Arch Linux 上用 VSCode 的配置整理了一遍，从版本选择、字体终端、Wayland 标志位到扩展和常见排障，按实际装机后的顺序记下来。
 
----
-
-## 1. 先选择适合自己的 VSCode 版本
+## 先选一个适合自己的 VSCode 版本
 
 在 Arch Linux 上，常见就这三个版本：
 
@@ -49,9 +47,7 @@ code
 
 能正常打开就行。
 
----
-
-## 2. 建议先做的基础系统准备
+## 基础系统准备
 
 VSCode 本身只是编辑器，真正影响开发体验的还有字体、语言环境、Git、终端 Shell、构建工具链等基础组件。
 
@@ -83,9 +79,7 @@ sudo pacman -S rustup
 rustup default stable
 ```
 
----
-
-## 3. 配置中文、字体和编辑体验
+## 中文字体和编辑体验
 
 默认就能显示中文，不过默认字体一般不好看，顺手装一套中文字体和等宽字体：
 
@@ -113,9 +107,7 @@ sudo pacman -S ttf-jetbrains-mono
 
 如果你更喜欢稳定朴素的显示效果，也可以把 `editor.fontLigatures` 设为 `false`。
 
----
-
-## 4. 集成终端
+## 集成终端
 
 Arch 用户通常会自定义 Shell，例如 Bash、Zsh 或 Fish。VSCode 的集成终端可以直接指定默认配置。
 
@@ -157,9 +149,7 @@ chsh -s /bin/zsh
 
 这样编辑、跑命令、看 Git 状态都在同一个窗口里完成。
 
----
-
-## 5. Wayland 环境下的 VSCode 设置
+## Wayland 环境下的设置
 
 如果你使用 KDE Plasma Wayland、GNOME Wayland、Hyprland、Sway 等环境，可能希望让 Electron 应用使用更原生的 Wayland 支持。
 
@@ -185,9 +175,7 @@ rm ~/.config/code-flags.conf
 
 不同显卡、桌面环境和 Electron 版本在 Wayland 下表现不太一样。出问题时先确认是不是 flags、输入法或显卡驱动导致的。
 
----
-
-## 6. 推荐的通用 VSCode 设置
+## 通用 VSCode 设置参考
 
 下面是一份适合日常开发的基础配置，可以按需复制到用户配置中。
 
@@ -214,9 +202,7 @@ rm ~/.config/code-flags.conf
 
 需要注意的是，`formatOnSave` 依赖具体语言的格式化器。如果一个项目已经配置了 Biome、Prettier、ESLint、Black、Ruff 或 rustfmt，最好优先遵守项目自己的配置。
 
----
-
-## 7. 常用扩展推荐
+## 常用扩展
 
 扩展按手头项目需要装就行，装太多反而拖慢启动。
 
@@ -258,9 +244,7 @@ rm ~/.config/code-flags.conf
 1. 不要把 API Key、私有仓库代码、服务器凭据随意发送给不可信服务；
 2. AI 生成的代码需要自己审查，尤其是安全、依赖版本和边界条件。
 
----
-
-## 8. 项目级配置优先于个人习惯
+## 项目级配置优先于个人习惯
 
 一个常见问题是：自己的 VSCode 配置和项目配置冲突。
 
@@ -284,9 +268,7 @@ rm ~/.config/code-flags.conf
 
 这样可以减少“我这里格式化后怎么全变了”的问题。
 
----
-
-## 9. 性能优化：少装扩展，按项目启用
+## 性能优化：少装扩展，按项目启用
 
 VSCode 卡顿多半不是编辑器本身的问题，通常是扩展过多、监听目录太大。
 
@@ -327,9 +309,7 @@ Developer: Show Running Extensions
 
 例如你只是偶尔打开 Rust 项目，就不一定需要在所有工作区都启用 Rust 相关扩展。VSCode 支持按工作区启用或禁用扩展，这是保持编辑器轻量的好习惯。
 
----
-
-## 10. 常见问题排查
+## 常见问题排查
 
 ### 扩展市场里找不到某些插件
 
@@ -383,15 +363,4 @@ code --disable-extensions
 
 禁用扩展后正常了，多半就是某个扩展的问题。
 
----
-
-## 11. 几点使用体会
-
-在 Arch 上折腾 VSCode，没必要追求一步到位配满插件。平时更省心的做法是：
-
-1. 先把字体、终端和 Git 配顺手；
-2. 只装手头项目用得上的扩展，不常用的语言插件按工作区启用；
-3. 缩进、格式化等规则优先交给项目里的 `.editorconfig`、`biome.json` 或 `.prettierrc`；
-4. 遇到滚动更新后出问题，先用 `code --disable-extensions` 和检查 Wayland flags 缩小范围。
-
-编辑器终归是干活的工具，打开快、搜索快、格式化不乱改代码，用起来就足够舒服了。
+编辑器终归是干活的工具，没必要一步到位配满插件。先把字体、终端和 Git 配顺手，扩展按手头项目需要装，缩进和格式化交给项目配置文件；滚动更新后真出问题了，先用 `code --disable-extensions` 和检查 Wayland flags 缩小范围。打开快、搜索快、格式化不乱改代码，用起来就足够舒服了。

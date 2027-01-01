@@ -15,11 +15,11 @@ series: 'Web开发入门'
 seriesOrder: 1
 ---
 
-## 1. Flask 简介
+## Flask 简介
 
 Flask 是一个很轻量的 Python Web 框架，默认只保留了核心的路由和模板渲染，数据库 ORM 或表单验证都可以按需自己搭，非常适合用来快速写小型服务或接口原型。
 
-## 2. 安装Flask
+## 安装 Flask
 
 用 pip 安装：
 
@@ -27,7 +27,7 @@ Flask 是一个很轻量的 Python Web 框架，默认只保留了核心的路�
 pip install Flask
 ```
 
-## 3. 第一个Flask应用
+## 第一个 Flask 应用
 
 创建一个名为 [`app.py`](app.py) 的文件，并添加以下代码：
 
@@ -52,9 +52,9 @@ python app.py
 
 在浏览器中访问 `http://127.0.0.1:5000/`，就能看到 "Hello, World!"。
 
-## 4. 路由和视图函数
+## 路由和视图函数
 
-### 4.1. 动态路由
+### 动态路由
 
 你可以在URL中使用变量：
 
@@ -68,7 +68,7 @@ def show_post(post_id):
     return f'Post {post_id}'
 ```
 
-### 4.2. HTTP方法
+### HTTP 方法
 
 指定路由支持的HTTP方法：
 
@@ -82,11 +82,11 @@ def login():
 ```
 **注意**: 在实际使用中，[`request`](flask.request) 对象需要从 [`flask`](flask) 模块导入。
 
-## 5. 模板渲染
+## 模板渲染
 
-Flask使用Jinja2作为默认模板引擎。
+Flask 使用 Jinja2 作为默认模板引擎。
 
-### 5.1. 创建模板文件
+### 创建模板文件
 
 在项目根目录下创建一个名为 `templates` 的文件夹，并在其中创建 [`index.html`](templates/index.html) 文件：
 
@@ -103,7 +103,7 @@ Flask使用Jinja2作为默认模板引擎。
 </html>
 ```
 
-### 5.2. 渲染模板
+### 渲染模板
 
 修改 [`app.py`](app.py) 文件：
 
@@ -121,7 +121,7 @@ if __name__ == '__main__':
 ```
 **注意**: [`render_template`](flask.render_template) 函数需要从 [`flask`](flask) 模块导入。
 
-## 6. 静态文件
+## 静态文件
 
 在项目根目录下创建一个名为 `static` 的文件夹，用于存放CSS、JavaScript和图片等静态文件。
 

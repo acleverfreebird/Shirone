@@ -9,98 +9,87 @@ draft: false
 lang: 'zh-CN'
 ---
 
-## 一、什么是 Jupyter Notebook？
+## 什么是 Jupyter Notebook
 
 平时刚学 Python 或者做数据分析时，每次改一行代码都要从头跑一遍 `.py` 脚本挺麻烦的。Jupyter Notebook 把代码、运行结果和 Markdown 笔记放在同一个页面里，写一段就能单独跑一段，即时看输出和图表，非常适合拿来写实验代码和记学习笔记。
 
-## 二、安装与启动
+## 安装与启动
 
-### 2.1 下载Anaconda（推荐新手）
+### 下载 Anaconda
 
-Python Notebook需要Python环境支持，最简便的方法是安装**Anaconda**（它会帮你装好所有需要的工具）：
+Python Notebook 需要 Python 环境支持，最省事的方式是直接装 **Anaconda**：
 
-1. 打开浏览器，访问Anaconda官网（https://www.anaconda.com/download）
-2. 根据你的电脑系统（Windows/macOS/Linux）下载对应版本（选择Python 3.x版）
-3. 运行下载好的安装程序
+1. 访问 Anaconda 官网（https://www.anaconda.com/download）
+2. 按系统（Windows/macOS/Linux）下载对应的 Python 3.x 版本
+3. 运行安装程序
 
-### 2.2 安装向导注意事项
+### 安装时注意
 
-- **Windows用户**：安装时勾选 **"Add Anaconda to my PATH environment variable"**（如果看到这个选项）
-- **macOS/Linux用户**：默认设置即可，一路点击"继续"或"同意"
+- Windows 用户：如果看到 **"Add Anaconda to my PATH environment variable"** 选项，按需勾选
+- macOS/Linux 用户：默认选项一路装完就行
 
-### 2.3 启动Jupyter Notebook
+### 启动 Jupyter Notebook
 
-安装完成后，你可以这样启动：
+安装完成后：
 
-1. **Windows**：从开始菜单找到"Anaconda Navigator"并打开
-2. **macOS**：从启动台找到"Anaconda Navigator"
-3. 在Navigator界面中，找到"Jupyter Notebook"，点击"Launch"（启动）
+1. Windows 从开始菜单打开 "Anaconda Navigator"，macOS 从启动台打开
+2. 在 Navigator 里找到 "Jupyter Notebook"，点 "Launch"
 
-稍等片刻，浏览器会自动打开 Notebook 界面。
+等一会儿，浏览器会自动打开 Notebook 界面。
 
-## 三、认识Notebook界面
+## 界面和单元格
 
-打开界面后，主要区域如下：
+打开后主要就是四个区域：
 
-![Notebook界面示意图]
-（实际使用时会显示你的文件列表，这里用文字描述主要区域）
+- 标题栏：显示当前 Notebook 的名称（默认 "Untitled"）
+- 菜单栏：File / Edit / View 等操作菜单
+- 工具栏：保存、添加单元格、运行代码等常用按钮
+- 单元格区域：主要写代码和文字的地方
 
-### 3.1 主要区域
+### 单元格（Cell）
 
-- **标题栏**：显示当前Notebook的名称（默认为"Untitled"）
-- **菜单栏**：包含各种操作菜单（File/Edit/View等）
-- **工具栏**：常用功能按钮（保存/添加单元格/运行代码等）
-- **单元格区域**：这是你主要工作的地方，像一张白纸可以写代码和文字
+Notebook 页面由一个个单元格组成，常用两种：
 
-### 3.2 最重要的概念：单元格（Cell）
+- 代码单元格：用来写 Python 代码（左边有 `In [ ]:` 标记）
+- Markdown 单元格：用来写文字说明
 
-Notebook 页面由一个个格子组成，每个格子就是一个单元格，常用的有两种：
+## 基本操作
 
-- **代码单元格**：用来写Python代码（左边有`In [ ]:`标记）
-- **Markdown单元格**：用来写文字说明（像现在你看到的这段文字）
+### 创建新 Notebook
 
-## 四、基本操作：开始你的第一次尝试
-
-### 4.1 创建新Notebook
-
-1. 在Notebook主界面（文件列表页）点击右上角的 **"New"**
+1. 在文件列表页右上角点 **"New"**
 2. 在下拉菜单中选择 **"Python 3"**（或类似选项）
 
-现在你有了一个全新的Notebook，标题默认为"Untitled"，可以点击它重命名（比如"我的第一个Notebook"）。
+点顶部的 "Untitled" 可以直接重命名。
 
-### 4.2 第一个代码：打印"你好世界"
+### 跑第一段代码
 
 1. 在第一个单元格中输入以下代码：
    ```python
    print("Hello World! 你好，世界！")
    ```
 
-2. **运行代码**：有三种简单方法
-   - 点击工具栏上的 **运行按钮**
-   - 按键盘快捷键 **Shift + Enter**（按住Shift键，再按Enter键）
-   - 菜单选择：Cell → Run Cells
+2. 运行方式有三种：
+   - 点击工具栏的运行按钮
+   - 按快捷键 `Shift + Enter`
+   - 菜单栏选择 Cell → Run Cells
 
-3. 你会看到单元格下方出现结果：
+3. 运行后单元格下方会输出：
    ```
    Hello World! 你好，世界！
    ```
 
-运行后单元格下方就会输出 `Hello World! 你好，世界！`。
+### 添加和编辑单元格
 
-### 4.3 添加和编辑单元格
+- 添加单元格：点工具栏的 `+` 按钮，或者按快捷键 `B` 在下方插入
+- 删除单元格：选中后点工具栏的剪刀按钮
+- 切换单元格类型：选中后在工具栏下拉菜单里把默认的 "Code" 切到 "Markdown"
 
-- **添加单元格**：点击工具栏的 **+ 按钮**（或按快捷键 **B** 插入下方单元格）
-- **删除单元格**：选中单元格后，按工具栏的 scissors（剪刀）按钮
-- **切换单元格类型**：
-  1. 选中单元格
-  2. 在工具栏的下拉菜单中选择（默认为"Code"）
-  3. 选择"Markdown"可切换为文字单元格
+## 常用 Markdown 语法
 
-## 五、Markdown单元格：让你的笔记更漂亮
+写说明文字时可以切到 Markdown 单元格，常用语法有这几个：
 
-Markdown是一种简单的文字排版语法，用它可以让你的笔记变得美观易读。以下是常用语法：
-
-### 5.1 标题（像章节标题一样）
+### 标题
 
 ```markdown
 # 一级标题（最大）
@@ -109,23 +98,23 @@ Markdown是一种简单的文字排版语法，用它可以让你的笔记变得
 #### 四级标题
 ```
 
-### 5.2 列表（做步骤说明很方便）
+### 列表
 
-**无序列表**（前面有圆点）：
+无序列表：
 ```markdown
 - 苹果
 - 香蕉
 - 橙子
 ```
 
-**有序列表**（前面有数字）：
+有序列表：
 ```markdown
 1. 第一步：准备材料
 2. 第二步：开始烹饪
 3. 第三步：享用美食
 ```
 
-### 5.3 文字样式
+### 文字样式
 
 ```markdown
 **加粗文字**（像这样）
@@ -133,20 +122,20 @@ Markdown是一种简单的文字排版语法，用它可以让你的笔记变得
 `代码样式`（用于突出关键词）
 ```
 
-### 5.4 插入链接和图片
+### 链接和图片
 
 ```markdown
 [百度一下](https://www.baidu.com)  <!-- 链接 -->
 ![猫咪图片](https://example.com/cat.jpg)  <!-- 图片 -->
 ```
 
-## 六、小例子：绘制一张折线图
+## 画一张折线图
 
 下面用 Notebook 和 matplotlib 画一个简单的折线图。
 
-### 6.1 准备工作
+### 准备工作
 
-在新的代码单元格中输入以下代码，然后运行（Shift+Enter）：
+在新的代码单元格中输入并运行（`Shift + Enter`）：
 
 ```python
 # 导入绘图库
@@ -155,7 +144,7 @@ import matplotlib.pyplot as plt
 plt.rcParams["font.family"] = ["SimHei", "WenQuanYi Micro Hei", "Heiti TC"]
 ```
 
-### 6.2 绘制简单折线图
+### 绘制折线图
 
 ```python
 # 准备数据（x轴和y轴的值）
@@ -182,33 +171,32 @@ plt.show()
 
 运行后就会在单元格下方直接看到生成的折线图。
 
-## 七、常见问题排查
+## 常见问题
 
-### 7.1 忘记安装Anaconda怎么办？
+### 没装 Anaconda 怎么办
 
-如果已经安装了Python，可以通过命令行安装Notebook：
+如果已经装了 Python，直接用 pip 装 Notebook 就行：
 ```
 pip install jupyter notebook
 ```
-安装完成后，在命令行输入`jupyter notebook`启动
+装完在命令行运行 `jupyter notebook` 启动。
 
-### 7.2 如何安装新的Python库？
+### 怎么装新的 Python 库
 
-在Notebook的代码单元格中，使用`!pip install 库名`：
+在代码单元格里用 `!pip install 库名`：
 ```python
 !pip install pandas  # 安装数据分析库pandas
 !pip install numpy   # 安装数值计算库numpy
 ```
 
-### 7.3 单元格运行没反应？
+### 单元格运行没反应
 
-试试这些方法：
-1. 检查代码是否有语法错误（红色错误提示）
-2. 菜单选择：Kernel → Restart（重启内核）
-3. 关闭浏览器标签，从Anaconda Navigator重新启动Notebook
+1. 检查代码有没有语法错误
+2. 菜单栏选择 Kernel → Restart 重启内核
+3. 关掉标签页，从 Anaconda Navigator 重新启动
 
-## 八、进阶资料
+## 后续可以看看
 
-用熟了基础的单元格操作和快捷键（比如 `Shift + Enter` 运行、`B` 在下方新建单元格）之后，日常写小脚本和画图就够用了。后面如果需要同时管理多个文件或终端，可以试试它的演进版本 **JupyterLab**，或者直接在 VS Code 里装 Jupyter 插件打开 `.ipynb` 文件。
+用熟了单元格操作和快捷键（`Shift + Enter` 运行、`B` 在下方新建单元格）之后，日常写小脚本和画图基本就够用了。后面如果需要同时管理多个文件或终端，可以试试 **JupyterLab**，或者直接在 VS Code 里装 Jupyter 插件打开 `.ipynb` 文件。
 
-- **官方文档**：https://jupyter-notebook.readthedocs.io
+- 官方文档：https://jupyter-notebook.readthedocs.io

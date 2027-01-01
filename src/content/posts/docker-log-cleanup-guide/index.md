@@ -15,13 +15,13 @@ series: 'Docker运维'
 seriesOrder: 1
 ---
 
-## 1. 为什么 Docker 日志经常把磁盘撑爆
+## 为什么 Docker 日志容易把磁盘撑爆
 
 服务器跑 Docker 久了，经常会遇到根分区莫名其妙满掉的情况，一查多半是 `/var/lib/docker/containers` 下的 `-json.log` 涨到了几十个 GB。
 
 Docker 默认不限制容器日志文件的大小，应用往 stdout 和 stderr 打的日志会一直往里追加。容器跑久了、数量一多，没做轮转的话很容易把磁盘撑满。
 
-### 1.2 日志文件位置
+### 日志文件位置
 
 Docker日志默认存储在：
 
@@ -29,9 +29,9 @@ Docker日志默认存储在：
 /var/lib/docker/containers/<容器ID>/<容器ID>-json.log
 ```
 
-## 2. 检查Docker日志占用情况
+## 检查日志占用情况
 
-### 2.1 查看所有容器日志大小
+### 查看所有容器日志大小
 
 ```bash
 # 查看所有容器日志文件大小
@@ -41,7 +41,7 @@ sudo du -sh /var/lib/docker/containers/*/*-json.log
 sudo du -h /var/lib/docker/containers/*/*-json.log | sort -rh | head -20
 ```
 
-### 2.2 查看特定容器日志大小
+### 查看特定容器日志大小
 
 ```bash
 # 通过容器名称查看
@@ -51,16 +51,16 @@ docker inspect --format='{{.LogPath}}' <容器名称> | xargs ls -lh
 docker inspect <容器名称> | grep LogPath
 ```
 
-### 2.3 查看Docker总体磁盘占用
+### 查看 Docker 总体磁盘占用
 
 ```bash
 docker system df
 docker system df -v  # 详细信息
 ```
 
-## 3. 常规日志清理方法
+## 常规日志清理
 
-### 3.1 方法一：清空特定容器日志
+### 清空特定容器日志
 
 最安全也最常用的方式，容器不需要停机：
 
@@ -72,7 +72,7 @@ sudo truncate -s 0 $(docker inspect --format='{{.LogPath}}' <容器名称>)
 sudo sh -c "cat /dev/null > $(docker inspect --format='{{.LogPath}}' <容器名称>)"
 ```
 
-### 3.2 方法二：使用脚本批量清理
+### 脚本批量清理
 
 创建一个清理脚本 `cleanup-docker-logs.sh`:
 
@@ -113,7 +113,7 @@ chmod +x cleanup-docker-logs.sh
 ./cleanup-docker-logs.sh
 ```
 
-### 3.3 方法三：重启容器清理日志
+### 重启容器清理日志
 
 ```bash
 # 重启容器会创建新的日志文件
@@ -125,13 +125,13 @@ sudo rm $(docker inspect --format='{{.LogPath}}' <容器名称>)
 docker start <容器名称>
 ```
 
-## 4. 紧急情况：强制清理所有Docker日志
+## 紧急情况：强制清理所有日志
 
 :::caution[警告]
 以下方法会清空所有 Docker 容器的日志，仅在磁盘快满等紧急情况下使用。执行前确认没有需要留存的排查日志。
 :::
 
-### 4.1 方法一：清空所有容器日志文件
+### 清空所有容器日志文件
 
 ```bash
 # 清空所有运行中容器的日志
@@ -141,7 +141,7 @@ sudo sh -c "truncate -s 0 /var/lib/docker/containers/*/*-json.log"
 sudo find /var/lib/docker/containers/ -name "*-json.log" -exec truncate -s 0 {} \;
 ```
 
-### 4.2 方法二：删除所有日志文件（更彻底）
+### 删除所有日志文件（更彻底）
 
 ```bash
 # 停止Docker服务
@@ -154,7 +154,7 @@ sudo find /var/lib/docker/containers/ -name "*-json.log" -delete
 sudo systemctl start docker
 ```
 
-### 4.3 方法三：一键清理脚本
+### 一键清理脚本
 
 创建紧急清理脚本 `emergency-cleanup.sh`:
 
@@ -187,9 +187,9 @@ df -h /var/lib/docker
 echo "✓ 紧急清理完成！"
 ```
 
-## 5. 预防措施：配置日志限制
+## 配置日志限制
 
-### 5.1 全局配置
+### 全局配置
 
 编辑或创建 `/etc/docker/daemon.json`:
 
@@ -213,7 +213,7 @@ echo "✓ 紧急清理完成！"
 sudo systemctl restart docker
 ```
 
-### 5.2 单个容器配置
+### 单个容器配置
 
 在启动容器时指定日志限制：
 
@@ -239,7 +239,7 @@ services:
         max-file: "3"
 ```
 
-### 5.3 其他日志驱动
+### 其他日志驱动
 
 也可以把日志交给外部日志系统或 `journald`：
 
@@ -261,9 +261,9 @@ docker run -d \
   nginx
 ```
 
-## 6. 自动化日志清理
+## 自动化清理
 
-### 6.1 使用Cron定时清理
+### Cron 定时清理
 
 创建定时任务：
 
@@ -275,7 +275,7 @@ sudo crontab -e
 0 2 * * * /path/to/cleanup-docker-logs.sh >> /var/log/docker-cleanup.log 2>&1
 ```
 
-### 6.2 使用logrotate
+### logrotate
 
 创建 `/etc/logrotate.d/docker-container`:
 
@@ -291,9 +291,9 @@ sudo crontab -e
 }
 ```
 
-## 7. 监控和告警
+## 监控和告警
 
-### 7.1 监控脚本
+### 监控脚本
 
 创建监控脚本 `monitor-docker-logs.sh`:
 
@@ -314,11 +314,11 @@ if [ $total_size -gt $THRESHOLD ]; then
 fi
 ```
 
-### 7.2 集成到监控系统
+### 集成到监控系统
 
 可以将日志大小监控集成到Prometheus、Grafana等监控系统中。
 
-## 8. 常见问题
+## 常见问题
 
 **清空日志会影响容器运行吗？**  
 用 `truncate` 截断不会影响容器运行，进程会继续往同一个文件里写。
@@ -332,6 +332,4 @@ fi
 **生产环境日志驱动怎么选？**  
 一般用 `json-file` 配上 `max-size` 和 `max-file` 就够；有集中收集需求再接 `syslog` 或 `fluentd`。
 
-## 9. 小结
-
-应急清空间直接用 `truncate -s 0` 清空 `*-json.log` 最快，不用停容器；但要想一劳永逸，还是得在 `/etc/docker/daemon.json` 或 `docker-compose.yml` 里把 `max-size` 和 `max-file` 加上。注意改完全局配置后，只有重建的容器才会按新规则轮转日志。
+应急清空间直接用 `truncate -s 0` 清空 `*-json.log` 最快，不用停容器；长期还是要在 `/etc/docker/daemon.json` 或 `docker-compose.yml` 里把 `max-size` 和 `max-file` 配上，改完全局配置后记得重建容器才会生效。

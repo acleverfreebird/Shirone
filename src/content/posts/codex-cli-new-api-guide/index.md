@@ -26,9 +26,7 @@ sourceLink: "https://www.newapi.ai/zh/docs/apps/codex-cli"
 >
 > 如果你已经熟悉 VS Code 插件类 AI 编程工具，那么 Codex CLI 可以理解为一个运行在命令行里的编码代理：它可以读写项目文件、生成补丁、执行命令，并通过权限策略控制每一步操作。
 
----
-
-## 一、Codex CLI 是什么？
+## Codex CLI 是什么
 
 **Codex CLI** 是 OpenAI 推出的终端 AI 编程助手。它跑在本地环境里，可以直接在命令行对话，帮你读代码、改文件、生成补丁、执行命令和跑测试。
 
@@ -45,9 +43,7 @@ sourceLink: "https://www.newapi.ai/zh/docs/apps/codex-cli"
 
 本文重点介绍如何安装 Codex CLI，并将它接入 **New API**。
 
----
-
-## 二、准备工作
+## 准备工作
 
 开始之前，建议先准备好以下内容：
 
@@ -60,17 +56,15 @@ sourceLink: "https://www.newapi.ai/zh/docs/apps/codex-cli"
 
 > 合规提醒：请只接入你自己部署、组织授权或明确具备合法上游授权的 API 服务。不要把来源不明的 API 地址或密钥用于生产项目。
 
----
-
-## 三、Windows 安装指南
+## Windows 安装
 
 Windows 用户建议优先使用 **WSL2**。这样可以获得更接近 Linux 的终端体验，也更适合运行开发工具链。
 
-### 1. 打开 PowerShell
+### 打开 PowerShell
 
 建议使用 PowerShell，而不是传统 CMD。如果遇到权限问题，可以右键选择“以管理员身份运行”。
 
-### 2. 安装 WSL2
+### 安装 WSL2
 
 在 PowerShell 中执行：
 
@@ -86,7 +80,7 @@ wsl --install
 wsl --version
 ```
 
-### 3. 进入 WSL 环境
+### 进入 WSL 环境
 
 重启后打开 PowerShell，执行：
 
@@ -96,7 +90,7 @@ wsl
 
 进入 WSL 后，后续 Node.js、npm、Codex CLI 的安装建议都在 WSL 里完成。
 
-### 4. 安装 NVM
+### 安装 NVM
 
 在 WSL 终端中执行：
 
@@ -106,7 +100,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
 
 安装完成后，重新打开一个 WSL 终端，或执行 shell 配置文件使其生效。
 
-### 5. 安装 Node.js 22
+### 安装 Node.js 22
 
 Codex CLI 需要 Node.js 环境。这里以 Node.js 22 为例：
 
@@ -124,7 +118,7 @@ npm --version
 
 如果能看到版本号，说明 Node.js 与 npm 已经可用。
 
-### 6. 安装 Codex CLI
+### 安装 Codex CLI
 
 在 WSL 中执行：
 
@@ -140,7 +134,7 @@ codex --version
 
 能输出版本号就代表安装成功。
 
-### 7. 配置 New API
+### 配置 New API
 
 New API 教程中提供了一键配置脚本。Windows 端可在 PowerShell 中执行：
 
@@ -150,7 +144,7 @@ iex (irm 'https://raw.githubusercontent.com/QuantumNous/new-api-docs/refs/heads/
 
 执行前建议先打开脚本链接查看内容，确认脚本来源可信，再运行。
 
-### 8. 启动 Codex CLI
+### 启动 Codex CLI
 
 进入 WSL：
 
@@ -172,13 +166,11 @@ codex
 
 启动后可以按照提示选择权限模式、模型，并开始对话。
 
----
-
-## 四、macOS 安装指南
+## macOS 安装
 
 macOS 用户可以使用 Homebrew 安装 Node.js，然后通过 npm 安装 Codex CLI。
 
-### 1. 安装 Homebrew
+### 安装 Homebrew
 
 如果你已经安装过 Homebrew，可以跳过这一步。
 
@@ -192,7 +184,7 @@ macOS 用户可以使用 Homebrew 安装 Node.js，然后通过 npm 安装 Codex
 brew --version
 ```
 
-### 2. 安装 Node.js
+### 安装 Node.js
 
 更新 Homebrew：
 
@@ -215,7 +207,7 @@ npm --version
 
 如果能正常显示版本号，就可以继续安装 Codex CLI。
 
-### 3. 安装 Codex CLI
+### 安装 Codex CLI
 
 ```bash
 npm install -g @openai/codex
@@ -235,7 +227,7 @@ sudo npm install -g @openai/codex
 codex --version
 ```
 
-### 4. 配置 New API
+### 配置 New API
 
 macOS 可使用官方教程中的 shell 脚本：
 
@@ -245,7 +237,7 @@ curl -fsSL https://raw.githubusercontent.com/QuantumNous/new-api-docs/refs/heads
 
 同样建议先查看脚本内容，再决定是否执行。
 
-### 5. 启动 Codex CLI
+### 启动 Codex CLI
 
 直接在终端中启动：
 
@@ -260,15 +252,13 @@ cd /path/to/your/project
 codex
 ```
 
----
-
-## 五、Linux 安装指南
+## Linux 安装
 
 Linux 用户通常可以通过系统包管理器安装 Node.js，也可以使用 NodeSource 或 NVM。
 
 以下以 Ubuntu / Debian 系为例。
 
-### 1. 安装 Node.js 环境
+### 安装 Node.js 环境
 
 添加 NodeSource 仓库：
 
@@ -289,7 +279,7 @@ node --version
 npm --version
 ```
 
-### 2. 安装 Codex CLI
+### 安装 Codex CLI
 
 ```bash
 npm install -g @openai/codex
@@ -307,7 +297,7 @@ sudo npm install -g @openai/codex
 codex --version
 ```
 
-### 3. 配置 New API
+### 配置 New API
 
 Linux 端可执行：
 
@@ -317,7 +307,7 @@ curl -fsSL https://raw.githubusercontent.com/QuantumNous/new-api-docs/refs/heads
 
 执行脚本时通常需要填写或确认 API 地址、API Key、默认模型等配置。
 
-### 4. 启动 Codex CLI
+### 启动 Codex CLI
 
 进入项目目录：
 
@@ -331,28 +321,19 @@ cd /path/to/your/project
 codex
 ```
 
----
-
-## 六、接入 New API 后需要关注什么？
+## 接入 New API 后确认这三件事
 
 配置完成后，Codex CLI 会将模型请求发送到你配置的 New API 接入点。也就是说，即使界面中显示的是某些预设模型名称，实际调用也会走你配置的 API 地址。
 
 因此需要重点确认三件事：
 
-1. **API 地址是否正确**  
-   地址应指向你自己的 New API 服务或可信服务方提供的接入点。
-
-2. **API Key 是否有效**  
-   密钥要有对应模型的调用权限，并注意不要提交到 Git 仓库。
-
-3. **模型名称是否匹配**  
-   Codex CLI 中选择的模型名称，需要能被 New API 正确路由到后端模型。
+- API 地址应指向你自己的 New API 服务或可信服务方提供的接入点。
+- API Key 要有效且有对应模型的调用权限，注意不要提交到 Git 仓库。
+- Codex CLI 中选择的模型名称，需要能被 New API 正确路由到后端模型。
 
 如果调用失败，优先检查接口地址、密钥权限、模型名称、账户余额或服务端日志。
 
----
-
-## 七、第一次使用 Codex CLI
+## 第一次使用
 
 启动 Codex CLI 后，你可以从简单任务开始测试，例如：
 
@@ -374,9 +355,7 @@ codex
 
 建议初次使用时先选择较保守的权限模式，让每次文件修改或命令执行都经过确认。熟悉后再根据项目情况放宽权限。
 
----
-
-## 八、权限模式怎么选？
+## 权限模式怎么选
 
 Codex CLI 的好处之一是权限可以按需控制。常见思路如下：
 
@@ -392,9 +371,7 @@ Codex CLI 的好处之一是权限可以按需控制。常见思路如下：
 - 不确定时，选择需要手动确认的模式；
 - 涉及删除文件、重置 Git、安装依赖、访问网络等操作时，务必先确认命令含义。
 
----
-
-## 九、切换模型
+## 切换模型
 
 进入 Codex CLI 后，可以使用模型切换命令：
 
@@ -411,11 +388,9 @@ Codex CLI 的好处之一是权限可以按需控制。常见思路如下：
 - 模型名称是否和 Codex CLI 配置一致；
 - API Key 是否有权限调用该模型。
 
----
+## 常见问题
 
-## 十、常见问题处理
-
-### 1. npm 全局安装提示权限错误
+### npm 全局安装提示权限错误
 
 macOS / Linux 可以尝试：
 
@@ -432,7 +407,7 @@ export PATH=~/.npm-global/bin:$PATH
 
 为了长期生效，可以把 PATH 配置写入 `~/.bashrc`、`~/.zshrc` 等 shell 配置文件。
 
-### 2. Linux 缺少编译依赖
+### Linux 缺少编译依赖
 
 Ubuntu / Debian：
 
@@ -446,7 +421,7 @@ CentOS / RHEL / Fedora 系：
 sudo dnf groupinstall "Development Tools"
 ```
 
-### 3. macOS 阻止运行
+### macOS 阻止运行
 
 如果系统安全策略阻止运行，可以到：
 
@@ -458,7 +433,7 @@ sudo dnf groupinstall "Development Tools"
 
 也可以检查是否是终端权限、网络权限或 npm 安装目录权限导致的问题。
 
-### 4. Windows 杀毒软件误报
+### Windows 杀毒软件误报
 
 部分安全软件可能会拦截命令行工具、脚本下载或 npm 全局安装。建议：
 
@@ -467,7 +442,7 @@ sudo dnf groupinstall "Development Tools"
 - 将可信目录加入白名单；
 - 避免直接运行来源不明的脚本。
 
-### 5. Codex CLI 能启动，但模型调用失败
+### Codex CLI 能启动，但模型调用失败
 
 按顺序检查：
 
@@ -478,9 +453,7 @@ sudo dnf groupinstall "Development Tools"
 5. 后端渠道是否健康；
 6. 是否触发额度、频率或内容安全限制。
 
----
-
-## 十一、安全建议
+## 安全建议
 
 Codex CLI 能直接读写文件、执行命令，平时用的时候注意这几条边界：
 
@@ -501,9 +474,5 @@ git status
 ```
 
 这样可以清楚知道 Codex CLI 做了哪些修改。
-
----
-
-## 十二、小结
 
 装好 Node.js 和 `@openai/codex`、再把 New API 的地址和 Key 配进去，基本就能在项目目录里直接敲 `codex` 用起来了。刚开始用的时候建议保留命令审批，等摸清它的修改习惯之后再按需放宽权限。

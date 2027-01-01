@@ -14,52 +14,35 @@ series: 'MCP开发实战'
 seriesOrder: 1
 ---
 
-> 这篇笔记记录怎么用 Python 的 `FastMCP` 写一个查天气的 MCP 服务器，把和风天气 API 接进去，并支持在 `stdio`、`SSE` 和 `Streamable HTTP` 三种传输协议之间按需切换。
+这篇笔记记录怎么用 Python 的 `FastMCP` 写一个查天气的 MCP 服务器，接入和风天气 API，并支持在 `stdio`、`SSE` 和 `Streamable HTTP` 三种传输协议之间切换。
 
----
-
-## 目录
-
-- [MCP到底是个啥玩意儿？](#mcp到底是个啥玩意儿)
-- [准备工作：十分钟搞定环境](#准备工作十分钟搞定环境)
-- [Step 1：搭建最基础的FastMCP骨架](#step-1搭建最基础的fastmcp骨架)
-- [Step 2：接入和风天气API](#step-2接入和风天气api)
-- [Step 3：注册 MCP 工具函数（完整代码）](#step-3注册-mcp-工具函数完整代码)
-- [Step 4：传输协议的切换（SSE vs Streamable HTTP）](#step-4传输协议的切换sse-vs-streamable-http)
-- [测试与调试](#测试与调试)
-- [写在最后](#写在最后)
-
----
-
-## MCP到底是个啥玩意儿？
+## MCP 是什么
 
 如果不想给每个 AI 模型单独写一套工具适配代码，Model Context Protocol（MCP）就是用来统一这件事的。它常被比作 AI 世界的“USB-C 接口”：用一套标准协议（基于 JSON-RPC 2.0 双向通信），让不同模型和客户端以一致的方式调用外部工具、读取数据。
 
 一个 MCP 服务器主要包含三个组件：
 
-- Tools（工具）：AI 模型可以直接调用的函数，比如“获取当前天气”“发送邮件”。这也是最常用、本文主要写的部分。
+- Tools（工具）：AI 模型可以直接调用的函数，比如“获取当前天气”“发送邮件”，也是本文主要写的部分。
 - Resources（资源）：可被读取的结构化数据，比如配置文件、数据库记录。
 - Prompts（提示词）：预定义的提示模板，用来约束特定场景下的交互方式。
 
----
+## 准备环境
 
-## 准备工作：十分钟搞定环境
+按最省事的方式把环境搭起来。
 
-直接按最省事的方式把环境搭起来。
+### Python 环境
 
-### Python环境
-
-首先，确保你的Python版本在3.10以上。打开终端验证一下：
+确保 Python 版本在 3.10 以上，终端里看一眼：
 
 ```bash
 python --version
 ```
 
-如果版本过低，去Python官网下载安装，**安装时记得勾选“Add Python to PATH”** 。别问为什么，问就是血的教训。
+如果版本不够，去 Python 官网装新版本，安装时记得勾选 “Add Python to PATH”。
 
-### 安装MCP SDK
+### 安装 MCP SDK
 
-这里推荐使用官方力推的`uv`工具，比传统的pip快得多，项目管理也更规范：
+这里用官方推荐的 `uv`，比 `pip` 快不少，也方便管依赖：
 
 ```bash
 # 安装uv（Windows用PowerShell，Mac/Linux用Terminal）
@@ -69,7 +52,7 @@ pip install uv
 uv --version
 ```
 
-然后创建一个项目目录并初始化：
+创建项目目录并初始化：
 
 ```bash
 mkdir weather-mcp-server
@@ -77,14 +60,14 @@ cd weather-mcp-server
 uv init
 ```
 
-接着添加依赖：
+添加依赖：
 
 ```bash
 uv add "mcp[cli]"
 uv add requests python-dotenv
 ```
 
-依赖装好之后，项目结构大概长这样：
+装好之后目录大概长这样：
 
 ```
 weather-mcp-server/
@@ -94,26 +77,24 @@ weather-mcp-server/
 └── README.md       # 项目说明
 ```
 
-顺便提一句，`uv` 自动生成的 `pyproject.toml` 和 `uv.lock` 会直接管好依赖版本，比手动维护 `requirements.txt` 省心不少。
+`uv` 生成的 `pyproject.toml` 和 `uv.lock` 会直接把依赖版本管住，比手动维护 `requirements.txt` 省心。
 
-### 获取和风天气API Key
+### 获取和风天气 API Key
 
-接下来去[和风天气开发者控制台](https://console.qweather.com)注册一个账号。注册完成后创建一个免费订阅的项目，你会得到一个API Key（也叫API KEY），这是访问天气数据的“钥匙”。
+去 [和风天气开发者控制台](https://console.qweather.com) 注册账号，创建一个免费订阅的项目，就能拿到一个 API Key。
 
-免费版每天有1000次查询额度，个人开发完全够用。拿到Key之后，在项目根目录创建一个`.env`文件，把Key存进去：
+免费版每天有 1000 次查询额度，个人开发够用。在项目根目录新建 `.env` 文件把 Key 存进去：
 
 ```bash
 # .env
 QWEATHER_API_KEY=你的API_KEY
 ```
 
-注意不要把 API Key 硬编码进代码里，也别不小心提交到 GitHub 上。
+不要把 API Key 硬编码进代码里，也别不小心提交到 GitHub。
 
----
+## Step 1：搭一个 FastMCP 骨架
 
-## Step 1：搭建最基础的FastMCP骨架
-
-现在我们开始写代码。在项目目录下创建`server.py`文件：
+在项目目录下创建 `server.py`：
 
 ```python
 # server.py
@@ -134,19 +115,13 @@ if __name__ == "__main__":
     mcp.run(transport='stdio')
 ```
 
-就这几行代码，一个最简单的MCP服务器已经跑起来了。`FastMCP`是官方SDK提供的高级封装，把协议层那些烦人的细节都藏起来了，你只需要关心业务逻辑。
+就这几行，一个最基础的 MCP 服务器就有了。`FastMCP` 把协议层的细节封装掉了，写代码时只需要管自己的业务逻辑。
 
----
+## Step 2：接入和风天气 API
 
-## Step 2：接入和风天气API
+和风天气的实时天气接口地址是 `https://devapi.qweather.com/v7/weather/now`。
 
-接下来把真实的天气接口接进来。
-
-和风天气的实时天气API接口地址是：`https://devapi.qweather.com/v7/weather/now`
-
-我们需要实现一个城市名称到LocationID的转换功能（因为和风天气的API需要LocationID而不是城市名）。这里先用一个简化的方法：用城市名直接查询和风天气的城市搜索API。
-
-在`server.py`中添加以下函数：
+这个接口要传 LocationID 而不是城市名，所以先写个函数用城市名查对应的 LocationID，再写个函数拿实时天气。把下面两个函数加进 `server.py`：
 
 ```python
 def get_location_id(city_name: str) -> str:
@@ -194,11 +169,9 @@ def fetch_weather(location_id: str) -> dict:
         return {"error": f"请求失败: {e}"}
 ```
 
----
+## Step 3：注册 MCP 工具函数
 
-## Step 3：注册 MCP 工具函数（完整代码）
-
-接下来用 `@mcp.tool()` 装饰器把天气查询函数暴露成客户端可以直接调用的 Tool：
+用 `@mcp.tool()` 装饰器把天气查询函数暴露成客户端可以调用的 Tool。完整代码：
 
 ```python
 # server.py 完整代码
@@ -336,31 +309,27 @@ if __name__ == "__main__":
     mcp.run(transport='stdio')
 ```
 
-代码量不到120行，但已经是一个功能完整的MCP天气服务器了。两个Tool分别支持通过**城市名**和**经纬度**查询天气，AI模型可以像调用本地函数一样调用它们。
+不到 120 行代码，两个 Tool 分别支持按城市名和经纬度查天气，客户端连上之后就能直接调。
 
----
+## Step 4：切换传输协议（SSE 与 Streamable HTTP）
 
-## Step 4：传输协议的切换（SSE vs Streamable HTTP）
+前面用的是 `transport='stdio'`（标准输入输出），适合本地调试；如果要把服务独立跑起来给多个客户端连，就得看 SSE 和 Streamable HTTP 这两种传输协议。
 
-前面用的是 `transport='stdio'`（标准输入输出），适合本地调试；如果要把服务独立跑起来给多个客户端连，就需要看 SSE 和 Streamable HTTP 这两种传输协议。
-
-### 为什么要关心传输协议？
-
-MCP客户端和服务器之间的通信方式有几种选择，各有各的适用场景：
+### 三种协议的区别
 
 | 传输协议 | 适用场景 | 特点 |
 |---------|---------|------|
-| **stdio** | 本地开发、命令行工具 | 最简单，客户端启动服务器子进程，1对1通信 |
-| **SSE** | 服务器独立运行、多客户端连接 | 基于HTTP的服务器推送，但**仅单向通信** |
-| **Streamable HTTP** | 远程部署、云原生、企业级应用 | 双向流式通信，支持断点续传，现代架构首选 |
+| stdio | 本地开发、命令行工具 | 最简单，客户端启动服务器子进程，1 对 1 通信 |
+| SSE | 服务器独立运行、多客户端连接 | 基于 HTTP 的服务器推送，仅单向通信 |
+| Streamable HTTP | 远程部署、云原生、企业级应用 | 双向流式通信，支持断点续传 |
 
-MCP的SSE模式允许服务器作为一个独立运行的进程，支持多个客户端的灵活连接和断开，解决了stdio模式下“一个客户端绑定一个服务器进程”的强耦合问题。在SSE模式下，客户端通过EventSource对象与服务器建立持久连接，服务器通过该连接持续推送数据。
+SSE 模式让服务器可以作为独立进程运行，支持多个客户端连接和断开，解开了 `stdio` 模式下“一个客户端绑一个子进程”的耦合。客户端通过 EventSource 建长连接，服务器往外推送数据。
 
-而 Streamable HTTP 是 MCP 协议在 2025 年 3 月引入的新传输方式，用来替代 SSE 的局限。它基于 HTTP 实现了双向流式数据传输：如果说普通 HTTP 是一次性送一桶水，Streamable HTTP 更像管道，可以按需持续传输，而且支持双向通信。
+Streamable HTTP 是 MCP 在 2025 年 3 月引入的新传输方式，用来补 SSE 的短板。它基于 HTTP 做双向流式传输，比单向推送灵活不少。
 
-### SSE模式的实现
+### 切到 SSE 模式
 
-把stdio切换成SSE，只需要修改`mcp.run()`的transport参数：
+改一下 `mcp.run()` 的 `transport` 参数就行：
 
 ```python
 if __name__ == "__main__":
@@ -368,14 +337,11 @@ if __name__ == "__main__":
     mcp.run(transport='sse', host='0.0.0.0', port=8000)
 ```
 
-启动后，服务器会暴露两个核心端点：
+启动后会暴露两个端点：`GET /sse` 用于建立持久连接，`POST /message` 用于接收 JSON-RPC 消息。
 
-- `GET /sse`：SSE连接端点，用于建立持久连接
-- `POST /message`：接收JSON-RPC消息的端点
+### 切到 Streamable HTTP 模式
 
-### Streamable HTTP模式的实现
-
-Streamable HTTP模式的切换更简单：
+同样改参数即可：
 
 ```python
 if __name__ == "__main__":
@@ -383,21 +349,21 @@ if __name__ == "__main__":
     mcp.run(transport='streamable-http', host='0.0.0.0', port=8000, path='/mcp')
 ```
 
-Streamable HTTP与SSE相比有几个关键优势：
+和 SSE 相比的主要变化：
 
 | 特性 | SSE | Streamable HTTP |
 |------|-----|-----------------|
-| 通信方向 | 仅服务器→客户端 | **双向通信** |
-| 断点续传 | ❌ | ✅ |
-| 无状态设计 | ❌ | ✅，适合Serverless部署 |
+| 通信方向 | 仅服务器→客户端 | 双向通信 |
+| 断点续传 | 不支持 | 支持 |
+| 无状态设计 | 不支持 | 支持，适合 Serverless 部署 |
 | 防火墙/代理兼容性 | 长连接可能被终止 | 兼容性较好 |
 | 企业级部署 | 有限 | 原生支持 |
 
-Streamable HTTP 的重点在于单一端点加上按需升级机制：客户端用 HTTP POST 发 JSON-RPC 消息，服务器可以回单个 JSON 响应，也可以切到 SSE 流继续推送。多轮交互或长任务场景下会顺手很多。
+Streamable HTTP 的思路是单一端点加按需升级：客户端用 HTTP POST 发 JSON-RPC 消息，服务器可以回单个 JSON 响应，也可以切到 SSE 流继续推送。多轮交互或长任务场景下会顺手很多。
 
-### 统一切换的便捷设计
+### 用命令行参数切换协议
 
-为了方便开发调试，可以在启动时通过命令行参数动态选择传输协议：
+调试时不想反复改代码的话，可以从命令行参数读 `transport` 和端口：
 
 ```python
 # server.py 末尾添加
@@ -419,7 +385,7 @@ if __name__ == "__main__":
         mcp.run(transport='stdio')
 ```
 
-使用时：
+运行方式：
 
 ```bash
 # stdio模式（默认）
@@ -432,27 +398,21 @@ python server.py sse 8000
 python server.py streamable-http 8000
 ```
 
-### 传输协议选型建议
+### 怎么选协议
 
-根据不同的部署场景，我建议这样选择：
-
-- **本地开发/调试**：用`stdio`，最简单，直接跑就行
-- **内网部署、多客户端访问**：用`SSE`，解耦客户端和服务器，支持多个客户端同时连接
-- **云原生部署、Serverless、生产环境**：用`Streamable HTTP`，这是目前MCP官方推荐的企业级部署方式，支持负载均衡、断点续传和无状态设计
-
----
+本地开发调试直接用 `stdio` 就行；内网多客户端共用一个服务可以考虑 `SSE`；如果是云原生部署、Serverless 或正式线上环境，优先用官方推荐的 `Streamable HTTP`。
 
 ## 测试与调试
 
-### 使用MCP Inspector调试
+### 用 MCP Inspector 调试
 
-MCP官方提供了一个非常好用的调试工具叫`Inspector`。安装方式很简单：
+MCP 官方带了一个调试工具 `Inspector`，前面装过 `mcp[cli]` 的话直接能用，没装就先补上：
 
 ```bash
 uv add "mcp[cli]"
 ```
 
-然后用命令行启动调试：
+启动调试：
 
 ```bash
 # 测试stdio模式
@@ -465,11 +425,11 @@ mcp dev server.py --transport sse --port 8000
 mcp dev server.py --transport streamable-http --port 8000
 ```
 
-Inspector会打开一个Web界面，你可以直接在里面调用`get_current_weather`工具，看看返回的数据对不对。
+它会打开一个 Web 界面，可以直接在里面调 `get_current_weather` 看返回结果。
 
-### 通过HTTP客户端测试（Streamable HTTP模式）
+### 用 curl 测试 Streamable HTTP
 
-如果你启动了Streamable HTTP模式的服务器（端口8000，路径`/mcp`），可以用`curl`快速测试：
+如果起了 Streamable HTTP 服务（端口 8000，路径 `/mcp`），可以用 `curl` 发个初始化请求确认服务通没通：
 
 ```bash
 # 发送初始化请求
@@ -486,30 +446,15 @@ curl -X POST http://localhost:8000/mcp \
   }'
 ```
 
----
+跑通之后，把它配进 Cursor、Claude Desktop 或 Cherry Studio，问一句“北京今天天气怎么样”，客户端就会自动调 `get_current_weather` 拉回实时数据。
 
-## 写在最后
+如果想继续往里加功能，和风天气还有 `/v7/weather/7d`（7 天预报）、`/v7/warning/now`（天气预警）、`/v7/astronomy/sun`（日出日落）和 `/v7/air/now`（空气质量）这几个现成接口，各自包一个 `@mcp.tool()` 函数就行，协议层的东西交给 `FastMCP` 处理。
 
-写完这 100 来行代码，一个能查实时天气的 MCP 服务器就跑通了。直接把它配进 Cursor、Claude Desktop 或 Cherry Studio 里，问一句“北京今天天气怎么样”，客户端就会自动调 `get_current_weather` 拿回和风天气的实时数据。
-
-如果你想继续深入，还可以往这个服务器里添加更多功能：
-
-- **7天天气预报**：和风天气有`/v7/weather/7d`接口
-- **天气预警信息**：`/v7/warning/now`接口
-- **日出日落时间**：用`/v7/astronomy/sun`接口
-- **空气质量**：`/v7/air/now`接口
-
-每次添加新功能只需要再写一个用`@mcp.tool()`装饰的函数，剩下的MCP协议层的事情，`FastMCP`全帮你搞定了。
-
----
+如果要部署到云端，把 `.env` 里的 API Key 改成环境变量，`transport` 选 `streamable-http` 模式，前面再挂一层反向代理（Nginx 或 Caddy）和必要的鉴权，基本就能稳定跑起来。
 
 ## 参考链接
 
-- [和风天气开发服务](https://dev.qweather.com/)：API文档和注册入口
-- [MCP官方文档](https://modelcontextprotocol.io/)：协议规范和参考文档
-- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)：官方Python实现
-- [MCP Inspector使用指南](https://modelcontextprotocol.io/docs/tools/inspector)：调试工具的使用方法
-
----
-
-小贴士：如果要部署到云端，把 `.env` 里的 API Key 改成环境变量，`transport` 选 `streamable-http` 模式，前面再挂一层反向代理（Nginx 或 Caddy）和必要的鉴权，基本就能稳定跑起来。
+- [和风天气开发服务](https://dev.qweather.com/)：API 文档和注册入口
+- [MCP 官方文档](https://modelcontextprotocol.io/)：协议规范和参考文档
+- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)：官方 Python 实现
+- [MCP Inspector 使用指南](https://modelcontextprotocol.io/docs/tools/inspector)：调试工具的使用方法

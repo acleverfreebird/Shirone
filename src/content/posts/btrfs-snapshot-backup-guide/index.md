@@ -9,21 +9,15 @@ author: "FreeBird"
 draft: false
 ---
 
-## 前言
-
 ![Btrfs 文件系统](e942ed5d213b.jpg)
-
-> _"rm -rf / 这种事，我再也不想经历第二次了。"_
 
 用 Linux 时间长了，难免会遇到系统更新后显卡驱动挂掉、手滑误删配置，或者某个包升级把桌面环境搞崩的情况。传统的备份方式要么耗时太长（比如 `rsync` 全量同步），要么出问题时恢复起来依然很折腾。
 
-**Btrfs 快照**依靠 **Copy-on-Write（写时复制）** 机制，创建快照几乎瞬间完成，刚建好时也基本不占额外空间。配合 `Timeshift` 做本地系统回滚、再用 `btrbk` 做本地或异地增量备份，就能搭起一套省心的自动备份方案。本文按实际配置流程整理了子卷操作、Timeshift 回滚、btrbk 增量同步以及故障恢复的步骤。
+Btrfs 快照依靠 Copy-on-Write（写时复制）机制，创建快照几乎瞬间完成，刚建好时也基本不占额外空间。配合 `Timeshift` 做本地系统回滚、再用 `btrbk` 做本地或异地增量备份，就能搭起一套省心的自动备份方案。下面按实际配置流程整理了子卷操作、Timeshift 回滚、btrbk 增量同步以及故障恢复的步骤。
 
----
+## 为什么选 Btrfs
 
-## 一、为什么选择 Btrfs？
-
-### 1.1 Btrfs 的主要特性
+### 和备份相关的特性
 
 Btrfs（B-Tree Filesystem）是 Linux 内核自带的文件系统，常被拿来和 ZFS 比较。和备份相关的主要特点有这几项：
 
@@ -36,7 +30,7 @@ Btrfs（B-Tree Filesystem）是 Linux 内核自带的文件系统，常被拿来
 | **校验和**                    | 对所有数据计算 checksum                | 检测数据静默损坏           |
 | **发送/接收（Send/Receive）** | 增量传输快照差异                       | 高效远程备份               |
 
-### 1.2 Btrfs vs ext4 vs ZFS
+### Btrfs vs ext4 vs ZFS
 
 | 特性      |    Btrfs     | ext4 |       ZFS       |
 | :-------- | :----------: | :--: | :-------------: |
@@ -54,11 +48,9 @@ Btrfs（B-Tree Filesystem）是 Linux 内核自带的文件系统，常被拿来
 
 _Copy-on-Write 的做法是修改数据时不直接覆盖原块，而是把新数据写到别处，旧块继续留给快照引用。所以刚建好的快照几乎不占额外空间。_
 
----
+## Btrfs 基础：子卷与快照
 
-## 二、Btrfs 基础：子卷与快照
-
-### 2.1 查看当前文件系统
+### 查看当前文件系统
 
 ```bash
 # 查看文件系统类型
@@ -87,7 +79,7 @@ ID 260 gen 12345 top level 5 path @cache
 
 _执行 `btrfs subvolume list /` 后可以看到系统中所有子卷的 ID、世代号和路径。上图是一个实际系统中子卷列表的终端输出。_
 
-### 2.2 手动创建快照
+### 手动创建快照
 
 ![btrfs 文件系统挂载信息](14d3d1bb677f.png)
 
@@ -104,7 +96,7 @@ sudo btrfs subvolume snapshot -r / @snapshots/readonly-$(date +%Y%m%d-%H%M%S)
 sudo btrfs subvolume list -s /
 ```
 
-### 2.3 快照为什么几乎不占空间
+### 快照为什么几乎不占空间
 
 Btrfs 快照刚创建时只记录对原数据的引用，只有原文件被修改后，旧数据块才会被快照保留下来，空间占用才会慢慢涨起来。
 
@@ -127,11 +119,9 @@ sudo btrfs filesystem df /
 
 _系统监视器中可以看到根分区和 /home 分区均使用 Btrfs 文件系统。创建快照后你可以用 `btrfs filesystem df /` 观察到数据量几乎没有变化。_
 
----
+## Timeshift：本地系统快照
 
-## 三、Timeshift：本地系统快照
-
-### 3.1 安装 Timeshift
+### 安装 Timeshift
 
 ![Timeshift 界面](98886c8f95fb.png)
 
@@ -148,7 +138,7 @@ sudo dnf install timeshift
 sudo apt install timeshift
 ```
 
-### 3.2 初始配置
+### 初始配置
 
 首次启动 Timeshift 后，按以下步骤配置：
 
@@ -167,7 +157,7 @@ sudo apt install timeshift
    - 排除缓存：`/home/用户名/.cache`
    - 排除容器数据：`/var/lib/containers`
 
-### 3.3 手动创建与恢复快照
+### 手动创建与恢复快照
 
 **创建快照**：
 
@@ -196,7 +186,7 @@ _Timeshift 主界面展示了所有快照的时间线列表，选中某个快照
 
 > 注意：恢复系统快照时，不要在运行中的系统上直接覆盖根分区。建议从 Live USB 启动后再恢复，或者用 Timeshift 的 GRUB 集成功能在开机时选快照。
 
-### 3.4 GRUB 集成：开机选快照
+### GRUB 集成：开机选快照
 
 Timeshift 支持将快照注册到 GRUB 引导菜单，实现**开机时直接选择快照启动**：
 
@@ -212,7 +202,7 @@ sudo grub-mkconfig -o /boot/grub/grub.cfg
 
 _在快照管理工具的设置界面中，可以选择需要启用的快照级别（如每小时、每日、每周、每月）。不同级别的快照保留策略不同，可以根据磁盘空间灵活调整。_
 
-### 3.5 保留策略建议
+### 保留策略建议
 
 日常用 Timeshift 可以按下面这个策略配：
 
@@ -221,22 +211,11 @@ _在快照管理工具的设置界面中，可以选择需要启用的快照级�
 - 排除 `Downloads`、`.cache` 和容器数据这类大目录
 - 开启 GRUB 集成，进不了系统时还能在引导菜单里回退
 
----
+## btrbk：增量备份
 
-## 四、btrbk：增量备份方案
+Timeshift 只管本地快照，如果硬盘本身坏了就兜不住了。把快照增量同步到外置盘或另一台机器，可以用 `btrbk`。
 
-Timeshift 只管本地快照，如果硬盘本身坏了就兜不住了。把快照增量同步到外置盘或另一台机器，这正是 **btrbk** 擅长的事。
-
-### 4.1 btrbk 是什么？
-
-**btrbk** 是专门给 Btrfs 做的备份工具，主要有这些功能：
-
-- 按计划自动创建和清理快照
-- 通过 `btrfs send/receive` 做增量传输，只发有变化的数据
-- 支持本地外置盘备份，也支持走 SSH 备份到远程机器
-- 按保留策略清理过期快照，可选邮件报告
-
-### 4.2 安装 btrbk
+### 安装 btrbk
 
 ```bash
 # Arch Linux
@@ -251,20 +230,13 @@ cd btrbk
 sudo make install
 ```
 
-### 4.3 几个概念
+### 几个概念
 
-在配置 btrbk 之前，需要理解几个概念：
+配 btrbk 之前先理清几个名词：Volume（卷）是 Btrfs 挂载点，下面包含多个 Subvolume（子卷）；Target（目标）是备份存放的位置，可以是本地路径也可以是远程 SSH；Snapshot（快照）是 btrbk 自动建的临时快照，Archive（归档）则是传到目标上的副本。
 
-- **Volume（卷）**：Btrfs 挂载点，包含多个子卷
-- **Subvolume（子卷）**：需要备份的目录单元
-- **Target（目标）**：备份存储位置（本地路径或远程 SSH）
-- **Snapshot（快照）**：btrbk 自动创建的临时快照
-- **Archive（归档）**：备份目标上的快照副本
-- **Send/Receive**：Btrfs 原生的增量传输机制
+底层的增量传输靠的是 `btrfs send/receive`。首次传输时会发送完整的快照数据，后续只发送两个快照之间的差异部分。如果每天只有 1GB 数据变化，即使系统总量是 100GB，每天也只需要传约 1GB。
 
-> **`btrfs send/receive` 的工作原理**：首次传输时会发送完整的快照数据，后续传输只发送两个快照之间的**差异部分**（增量）。这意味着如果每天只有 1GB 数据变化，即使系统总量是 100GB，每天也只需传输约 1GB。
-
-### 4.4 本地备份配置
+### 本地备份配置
 
 假设你的系统布局如下：
 
@@ -320,7 +292,7 @@ volume /
     target_preserve   monthly 3
 ```
 
-### 4.5 远程备份配置（通过 SSH）
+### 远程备份配置（通过 SSH）
 
 如果你有另一台 Linux 机器（比如 NAS 或 VPS），可以通过 SSH 实现远程备份：
 
@@ -356,7 +328,7 @@ ssh-copy-id user@nas.local
 ssh user@nas.local "echo OK"
 ```
 
-### 4.6 运行备份
+### 运行备份
 
 ```bash
 # 干运行（查看会执行什么操作，不实际执行）
@@ -393,11 +365,9 @@ ARCHIVES ON TARGET (/mnt/backup/home)
 2026-07-05_14.00.00    daily  (latest)
 ```
 
----
+## 定时任务：自动备份
 
-## 五、定时任务：自动备份
-
-### 5.1 配置 systemd 定时器
+### 配置 systemd 定时器
 
 btrbk 自带 systemd 服务文件，可以直接启用：
 
@@ -444,7 +414,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now btrbk-custom.timer
 ```
 
-### 5.2 日志与监控
+### 日志与监控
 
 ```bash
 # 查看最近备份日志
@@ -454,11 +424,9 @@ sudo journalctl -u btrbk-hourly.service -n 50
 sudo tail -f /var/log/btrbk.log
 ```
 
----
+## 故障恢复步骤
 
-## 六、故障恢复步骤
-
-### 6.1 场景一：系统更新后无法启动
+### 系统更新后无法启动
 
 **使用 Timeshift GRUB 恢复**：
 
@@ -487,7 +455,7 @@ sudo btrfs subvolume snapshot @snapshots/2026-07-04_14-00-00 @
 sudo reboot
 ```
 
-### 6.2 场景二：误删重要文件
+### 误删重要文件
 
 ```bash
 # 查看快照中的文件
@@ -498,7 +466,7 @@ cp @snapshots/2026-07-05_14-00-00/home/username/Documents/important.pdf \
    /home/username/Documents/
 ```
 
-### 6.3 场景三：硬盘损坏，从备份恢复
+### 硬盘损坏，从备份恢复
 
 ```bash
 # 1. 安装新硬盘并格式化为 Btrfs
@@ -515,11 +483,9 @@ sudo arch-chroot /mnt
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
----
+## 进阶技巧
 
-## 七、进阶技巧
-
-### 7.1 使用 snapper 管理 rolling 快照
+### 使用 snapper 管理 rolling 快照
 
 **Snapper** 是另一个 Btrfs 快照管理工具，特别适合需要 **TIMELINE 模式**（按时间线自动创建快照）的场景。在 openSUSE 中，Snapper 已深度集成到 YaST 管理工具中：
 
@@ -545,7 +511,7 @@ TIMELINE_LIMIT_WEEKLY="4"
 TIMELINE_LIMIT_MONTHLY="12"
 ```
 
-### 7.2 Btrfs 压缩节省空间
+### Btrfs 压缩节省空间
 
 ```bash
 # 启用 zstd 压缩（对已有数据也生效）
@@ -556,7 +522,7 @@ sudo btrfs filesystem defrag -crz /
 sudo btrfs filesystem show /
 ```
 
-### 7.3 btrbk 邮件通知
+### btrbk 邮件通知
 
 在配置文件中添加邮件通知，备份成功或失败时自动发送邮件：
 
@@ -570,11 +536,9 @@ email_error   always
 email_syslog  yes
 ```
 
----
+## 常见问题排查
 
-## 八、常见问题排查
-
-### Q1：快照占用了太多空间怎么办？
+### 快照占用了太多空间怎么办？
 
 ```bash
 # 查看各子卷的空间使用
@@ -587,7 +551,7 @@ sudo btrfs subvolume delete @snapshots/old-snapshot
 sudo btrbk clean --all
 ```
 
-### Q2：btrbk 报错 "ERROR: snapshot/create: ..."
+### btrbk 报错 "ERROR: snapshot/create: ..."
 
 通常是因为快照目录不存在或子卷未正确挂载。检查：
 
@@ -599,7 +563,7 @@ mount | grep btrfs
 ls -la /.snapshots/  # 或你的 snapshot_dir
 ```
 
-### Q3：远程备份速度很慢？
+### 远程备份速度很慢？
 
 ```bash
 # 启用压缩传输
@@ -609,22 +573,15 @@ Host nas.local
     CompressionLevel 9
 ```
 
-### Q4：Timeshift 和 btrbk 可以同时使用吗？
+### Timeshift 和 btrbk 可以同时使用吗？
 
-**可以**，但需要注意不要让它们管理同一个快照目录。建议：
+可以，但别让它们管同一个快照目录：Timeshift 用 `/timeshift-btrfs/snapshots/`，btrbk 用 `.btrbk_snapshots/`，各管各的就行。
 
-- **Timeshift**：管理 `/timeshift-btrfs/snapshots/` 下的系统快照
-- **btrbk**：管理 `.btrbk_snapshots/` 下的备份快照
-
----
-
-## 总结
+## 三层备份怎么配合
 
 ![多层备份策略示意](c3a78fca3571.png)
 
-_上图中展示的多层备份策略正是我们本文实现的方案：本地快照提供即时恢复能力，外置硬盘应对设备故障，远程备份防范物理灾害。_
-
-用 **Btrfs + Timeshift + btrbk** 组合起来大概分三层：
+用 Btrfs + Timeshift + btrbk 组合起来大概分三层：本地快照负责快速回滚，外置硬盘应对设备故障，远程备份防物理损坏。
 
 | 层级             | 工具          | 功能                       | 恢复时间  |
 | :--------------- | :------------ | :------------------------- | :-------: |
@@ -632,4 +589,4 @@ _上图中展示的多层备份策略正是我们本文实现的方案：本地�
 | L2：增量备份 | btrbk（本地） | 外置硬盘备份，应对硬盘损坏 | < 30 分钟 |
 | L3：远程备份 | btrbk（SSH）  | 异地备份，应对物理灾害     | < 1 小时  |
 
-日常使用时，Timeshift 负责滚挂之后的快速回退，`btrbk` 配合 `btrfs send/receive` 和 systemd 定时器在后台把增量数据同步到外置盘或远端机器。配好之后建议实际演练一次恢复流程，确保真出问题时心里有底。
+配好之后建议实际演练一次恢复流程，真出问题时心里有底。

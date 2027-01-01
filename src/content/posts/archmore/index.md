@@ -13,7 +13,7 @@ readingTime: 20
 series: 'ArchLinux安装系列'
 seriesOrder: 2
 ---
-> 装好基础系统后，开机还只有黑底白字的命令行。这篇接着把普通用户、KDE Plasma 桌面、Fcitx5 中文输入法和 Timeshift 快照配齐，让它真正能当日常主力机用。
+装好基础系统后，开机还只有黑底白字的命令行。这篇接着把普通用户、KDE Plasma 桌面、Fcitx5 中文输入法和 Timeshift 快照配齐，让它真正能当日常主力机用。
 
 ## 准备工作
 
@@ -55,11 +55,10 @@ export EDITOR='vim'
 useradd -m -G wheel -s /bin/bash myusername
 ```
 
-**命令参数说明**：
-- `-m`: 创建用户的同时创建用户家目录
-- `-G`: 指定附加组
-- `wheel`: 该附加组允许用户通过 sudo 提权
-- `-s`: 指定默认 shell 程序
+- `-m`：创建用户的同时创建家目录
+- `-G`：指定附加组
+- `wheel`：允许通过 sudo 提权的组
+- `-s`：指定默认 shell
 
 设置新用户密码：
 
@@ -306,7 +305,7 @@ sudo systemctl enable --now cronie.service
 
 打开 Timeshift，首次启动会进入设置向导。
 
-#### 12-1. 若使用 Btrfs 文件系统
+#### Btrfs 文件系统
 
 快照类型选择"BTRFS"，点击"下一步"：
 
@@ -331,7 +330,7 @@ sudo systemctl enable --now cronie.service
 > sudo sed -i -E 's/(subvolid=[0-9]+,)|(,subvolid=[0-9]+)//g' /etc/fstab
 > ```
 
-#### 12-2. 若使用 ext4 文件系统
+#### ext4 文件系统
 
 快照类型选择"RSYNC"，点击"下一步"，然后按照向导完成配置。
 
@@ -363,7 +362,5 @@ ExecStart=/usr/bin/grub-btrfsd --syslog --timeshift-auto
 sudo systemctl daemon-reload
 sudo systemctl restart grub-btrfsd.service
 ```
-
-## 总结
 
 配完这一步，桌面、中文输入法和自动快照都已经就绪，作为日常桌面系统基本够用了。后面可以根据手头硬件继续补齐独立显卡驱动和常用开发工具。

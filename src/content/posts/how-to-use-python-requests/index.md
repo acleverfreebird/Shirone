@@ -15,11 +15,11 @@ series: 'Python实用库'
 seriesOrder: 1
 ---
 
-## 1. Requests 库简介
+## 简介
 
 在 Python 里发 HTTP 请求，标准库自带的 `urllib` 写起来比较繁琐，所以平时调接口、写爬虫最常用的还是 [`requests`](https://requests.readthedocs.io/)。它会自动帮我们处理编码、重定向和 Cookie，大多数接口请求几行代码就能搞定。
 
-## 2. 安装Requests
+## 安装
 
 用 pip 安装即可：
 
@@ -34,9 +34,9 @@ import requests
 print(requests.__version__)
 ```
 
-## 3. 基本HTTP请求
+## 基本 HTTP 请求
 
-### 3.1. GET请求
+### GET 请求
 
 GET请求是最常用的HTTP方法，用于获取资源：
 
@@ -49,7 +49,7 @@ print(response.status_code)  # 状态码
 print(response.text)  # 响应内容（字符串）
 ```
 
-### 3.2. 带参数的GET请求
+### 带参数的 GET 请求
 
 使用 `params` 参数传递查询字符串：
 
@@ -65,7 +65,7 @@ response = requests.get('https://httpbin.org/get', params=params)
 print(response.url)  # 查看完整URL
 ```
 
-### 3.3. POST请求
+### POST 请求
 
 POST请求用于提交数据：
 
@@ -79,7 +79,7 @@ json_data = {'name': 'John', 'age': 30}
 response = requests.post('https://httpbin.org/post', json=json_data)
 ```
 
-### 3.4. 其他HTTP方法
+### 其他 HTTP 方法
 
 Requests支持所有标准HTTP方法：
 
@@ -100,9 +100,9 @@ response = requests.options('https://httpbin.org/get')
 response = requests.patch('https://httpbin.org/patch', data={'key': 'value'})
 ```
 
-## 4. 处理响应
+## 处理响应
 
-### 4.1. 响应内容
+### 响应内容
 
 [`Response`](requests.Response) 对象提供了多种方式访问响应内容：
 
@@ -123,7 +123,7 @@ response = requests.get('https://api.github.com', stream=True)
 print(response.raw.read(10))
 ```
 
-### 4.2. 响应状态
+### 响应状态
 
 ```python
 response = requests.get('https://api.github.com')
@@ -143,7 +143,7 @@ if response.status_code == requests.codes.ok:
 response.raise_for_status()
 ```
 
-### 4.3. 响应头
+### 响应头
 
 ```python
 response = requests.get('https://api.github.com')
@@ -158,9 +158,9 @@ print(response.headers['content-type'])
 print(response.headers['Content-Type'])
 ```
 
-## 5. 请求头和认证
+## 请求头和认证
 
-### 5.1. 自定义请求头
+### 自定义请求头
 
 ```python
 headers = {
@@ -172,7 +172,7 @@ headers = {
 response = requests.get('https://api.github.com', headers=headers)
 ```
 
-### 5.2. HTTP基本认证
+### HTTP 基本认证
 
 ```python
 from requests.auth import HTTPBasicAuth
@@ -190,7 +190,7 @@ response = requests.get(
 )
 ```
 
-### 5.3. Token认证
+### Token 认证
 
 ```python
 # Bearer Token
@@ -202,7 +202,7 @@ params = {'api_key': 'YOUR_API_KEY'}
 response = requests.get('https://api.example.com/data', params=params)
 ```
 
-## 6. 会话管理
+## 会话管理
 
 使用 [`Session`](requests.Session) 对象可以在多个请求之间保持某些参数：
 
@@ -232,9 +232,9 @@ with requests.Session() as session:
     session.get('https://httpbin.org/get')
 ```
 
-## 7. Cookies处理
+## Cookies 处理
 
-### 7.1. 发送Cookies
+### 发送 Cookies
 
 ```python
 # 方式1：使用字典
@@ -249,7 +249,7 @@ jar.set('cookie_name', 'cookie_value', domain='httpbin.org', path='/cookies')
 response = requests.get('https://httpbin.org/cookies', cookies=jar)
 ```
 
-### 7.2. 获取Cookies
+### 获取 Cookies
 
 ```python
 response = requests.get('https://httpbin.org/cookies/set/name/value')
@@ -263,9 +263,9 @@ for cookie in response.cookies:
     print(f'{cookie.name}: {cookie.value}')
 ```
 
-## 8. 文件上传和下载
+## 文件上传和下载
 
-### 8.1. 上传文件
+### 上传文件
 
 ```python
 # 上传单个文件
@@ -291,7 +291,7 @@ data = {'description': 'My report'}
 response = requests.post('https://httpbin.org/post', files=files, data=data)
 ```
 
-### 8.2. 下载文件
+### 下载文件
 
 ```python
 # 小文件下载
@@ -319,9 +319,9 @@ with open('file.zip', 'wb') as f:
         print(f'下载进度: {progress:.2f}%')
 ```
 
-## 9. 超时和重试
+## 超时和重试
 
-### 9.1. 设置超时
+### 设置超时
 
 ```python
 # 连接超时和读取超时（秒）
@@ -334,7 +334,7 @@ response = requests.get('https://api.github.com', timeout=(3, 10))
 response = requests.get('https://api.github.com', timeout=None)
 ```
 
-### 9.2. 重试机制
+### 重试机制
 
 ```python
 from requests.adapters import HTTPAdapter
@@ -356,7 +356,7 @@ session.mount("https://", adapter)
 response = session.get('https://api.github.com')
 ```
 
-## 10. 代理设置
+## 代理设置
 
 ```python
 # HTTP代理
@@ -381,7 +381,7 @@ os.environ['HTTPS_PROXY'] = 'http://10.10.1.10:1080'
 response = requests.get('https://httpbin.org/ip')
 ```
 
-## 11. SSL证书验证
+## SSL 证书验证
 
 ```python
 # 默认验证SSL证书
@@ -400,7 +400,7 @@ response = requests.get(
 )
 ```
 
-## 12. 错误处理
+## 错误处理
 
 ```python
 import requests
@@ -431,9 +431,9 @@ except ValueError as e:
     print(f'JSON解析错误: {e}')
 ```
 
-## 13. 实战示例
+## 实战示例
 
-### 13.1. GitHub API调用
+### GitHub API 调用
 
 ```python
 import requests
@@ -458,7 +458,7 @@ if user_data:
     print(f"仓库数: {user_data['public_repos']}")
 ```
 
-### 13.2. 网页爬虫
+### 网页爬虫
 
 ```python
 import requests
@@ -488,7 +488,7 @@ def scrape_website(url):
         return None
 ```
 
-### 13.3. RESTful API客户端
+### RESTful API 客户端
 
 ```python
 class APIClient:
@@ -539,9 +539,9 @@ client = APIClient('https://api.example.com', api_key='your_api_key')
 users = client.get('users', params={'page': 1})
 ```
 
-## 14. 几个常用习惯
+## 几个常用习惯
 
-### 14.1. 使用会话对象
+### 复用会话对象
 
 连续发多个请求时，复用 [`Session`](requests.Session) 对象可以省掉重复建连接的开销：
 
@@ -556,7 +556,7 @@ with requests.Session() as session:
         response = session.get('https://api.github.com')
 ```
 
-### 14.2. 设置合理的超时
+### 设置合理的超时
 
 请求里最好都带上 `timeout`，防止程序一直卡住：
 
@@ -568,7 +568,7 @@ response = requests.get('https://api.github.com', timeout=10)
 response = requests.get('https://api.github.com')  # 可能永久阻塞
 ```
 
-### 14.3. 处理异常
+### 捕获异常
 
 外层记得捕获常见请求异常：
 
@@ -582,7 +582,7 @@ except requests.exceptions.RequestException as e:
     print(f'请求失败: {e}')
 ```
 
-### 14.4. 使用流式下载大文件
+### 流式下载大文件
 
 ```python
 # 推荐：流式下载
@@ -597,7 +597,7 @@ with open('file.zip', 'wb') as f:
     f.write(response.content)
 ```
 
-### 14.5. 设置User-Agent
+### 设置 User-Agent
 
 不少网站会检查 User-Agent，爬网页或调某些接口时最好显式加上：
 
@@ -608,9 +608,7 @@ headers = {
 response = requests.get('https://example.com', headers=headers)
 ```
 
-## 15. 小结
-
-实际项目里用 `requests`，最关键的就是记住三件事：用 `Session` 复用连接、每个请求都加上 `timeout`、配合 `raise_for_status()` 做好异常捕获。把这三点养成习惯，绝大多数网络请求场景就都很稳了。
+实际项目里用 `requests`，最关键的就是记住三件事：用 `Session` 复用连接、每个请求都加上 `timeout`、配合 `raise_for_status()` 做好异常捕获。
 
 ## 参考资源
 

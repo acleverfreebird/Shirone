@@ -32,7 +32,7 @@ IndexNow 是一个开放协议，通过一次 HTTP 请求通知搜索引擎哪�
 
 ## 准备工作
 
-### 1. 申请 IndexNow API 密钥
+### 申请 IndexNow API 密钥
 
 去 [Bing 网站管理员工具](https://www.bing.com/webmasters) 或 [IndexNow 官网](https://www.indexnow.org/) 生成一个 API 密钥。
 
@@ -44,7 +44,7 @@ IndexNow 是一个开放协议，通过一次 HTTP 请求通知搜索引擎哪�
 
 验证方法很简单，浏览器直接打开 `https://your-domain.com/your-key.txt`，能看到纯文本密钥就对了。
 
-### 2. 确认站点地图可访问
+### 确认站点地图可访问
 
 确保你的网站已经生成了标准的 XML 格式站点地图（sitemap），并且可以通过 URL 直接访问，例如：
 
@@ -263,7 +263,5 @@ IndexNow 只是发个通知，什么时候抓、收不收录还是搜索引擎�
 
 **Google 支持 IndexNow 吗？**  
 目前还不认，Google 那边继续交 Sitemap 就行。
-
-## 小结
 
 把 IndexNow 推送脚本挂到 GitHub Actions 后，每次发新文章基本不用再手动去 Bing 站长后台提交 URL 了。不过要注意 Google 目前还不认 IndexNow，Google 那边还是得靠常规的 Sitemap 和 Search Console。

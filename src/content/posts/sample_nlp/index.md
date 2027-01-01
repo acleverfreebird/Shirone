@@ -13,35 +13,35 @@ readingTime: 18
 series: 'AI与机器学习'
 seriesOrder: 1
 ---
-# Python自然语言处理入门：从零开始的NLP之旅
 
-## 一、什么是自然语言处理（NLP）？
+## 什么是自然语言处理（NLP）
 
-自然语言处理（Natural Language Processing, NLP）要解决的核心问题，是怎么让计算机处理非结构化的人类文本。与规整的数据库表格不同，日常语言充满了一词多义（比如“苹果”既可以是水果也可以是公司）和上下文省略，所以在喂给模型之前，往往需要先做分词、清洗和特征提取。
+自然语言处理（Natural Language Processing, NLP）要解决的问题很简单：让计算机能处理非结构化的人类文本。跟规整的数据库表格不同，日常语言里到处是一词多义（比如“苹果”既可以是水果也可以是公司）和上下文省略，所以在喂给模型之前，往往得先做分词、清洗和特征提取。
 
-## 二、NLP基础任务一览
+## 几类基础任务
 
-处理自然语言一般会碰到下面几类基础任务，从拆词到判断整句话的意思：
+做自然语言处理，通常会先碰到下面这四类任务：
 
 1. 分词（Tokenization）：把连续文本切分成词语单元。  
-   *例："我爱自然语言处理" → ["我", "爱", "自然语言", "处理"]*
+   例："我爱自然语言处理" → ["我", "爱", "自然语言", "处理"]
 
 2. 词性标注（POS Tagging）：给每个词标上词性（名词、动词、形容词等）。  
-   *例："他吃苹果" → [("他", "代词"), ("吃", "动词"), ("苹果", "名词")]*
+   例："他吃苹果" → [("他", "代词"), ("吃", "动词"), ("苹果", "名词")]
 
 3. 命名实体识别（NER）：找出文本里的专有名词（人名、地名、组织名等）。  
-   *例："小明在北京大学学习" → 人名："小明"，组织名："北京大学"*
+   例："小明在北京大学学习" → 人名："小明"，组织名："北京大学"
 
 4. 情感分析（Sentiment Analysis）：判断文本的情感倾向（正面/负面/中性）。  
-   *例："这部电影太精彩了！" → 正面情感*
+   例："这部电影太精彩了！" → 正面情感
 
-## 三、常用 Python NLP 工具库
+## 常用 Python NLP 工具库
 
-### 3.1 NLTK
+### NLTK
 
-NLTK（Natural Language Toolkit）是最经典的 Python NLP 库，经常出现在入门教材里。它自带 50 多个语料库和词汇资源，查原理、练基础操作比较顺手。
+NLTK（Natural Language Toolkit）是老牌的 Python NLP 库，经常出现在入门教材里。它自带 50 多个语料库和词汇资源，查原理、练基础操作比较顺手。
 
-#### 安装与基础配置
+安装和下载数据包：
+
 ```bash
 pip install nltk  # 安装库
 ```
@@ -54,9 +54,8 @@ nltk.download('stopwords')  # 停用词表（如"的"、"是"等无意义词）
 nltk.download('averaged_perceptron_tagger')  # 词性标注模型
 ```
 
-#### 基础功能示例
+文本分词：
 
-**1. 文本分词**
 ```python
 from nltk.tokenize import word_tokenize, sent_tokenize
 
@@ -69,7 +68,8 @@ words = word_tokenize(text)
 print("单词分词结果:", words)
 ```
 
-**2. 去除停用词**
+去除停用词：
+
 ```python
 from nltk.corpus import stopwords
 
@@ -80,7 +80,8 @@ filtered_words = [w for w in words if w.lower() not in stop_words]
 print("过滤后单词:", filtered_words)  # 移除了"is", "it", "to"等
 ```
 
-**3. 词性标注**
+词性标注：
+
 ```python
 from nltk.tag import pos_tag
 
@@ -89,22 +90,22 @@ print("词性标注结果:", tagged_words)
 # 输出示例：[('Natural', 'JJ'), ('language', 'NN'), ('processing', 'NN'), ...]
 ```
 
-> NLTK 文档比较全（[官方教程](https://www.nltk.org/book/)），适合拿来学原理；缺点是速度偏慢，不大适合跑大规模文本。
+NLTK 文档比较全（[官方教程](https://www.nltk.org/book/)），适合拿来学原理；缺点是速度偏慢，不太适合跑大规模文本。
 
-### 3.2 spaCy
+### spaCy
 
-spaCy 更偏向工程项目，特点是速度和准确率都不错。它内置预训练模型，支持 70 多种语言，装完下载模型就能直接做分词、NER 等任务。
+spaCy 更偏向工程项目，速度和准确率都不错。它内置预训练模型，支持 70 多种语言，装完下载模型就能直接做分词、NER 等任务。
 
-#### 安装与模型下载
+安装和下载模型：
+
 ```bash
 pip install spacy  # 安装库
 python -m spacy download en_core_web_sm  # 下载英文小模型（3MB）
 # python -m spacy download zh_core_web_sm  # 中文模型（需额外下载）
 ```
 
-#### 核心功能演示
+命名实体识别：
 
-**1. 命名实体识别**
 ```python
 import spacy
 
@@ -121,41 +122,42 @@ for ent in doc.ents:
 # $1 billion: MONEY（货币）
 ```
 
-**2. 依存句法分析**
+依存句法分析：
+
 ```python
 # 可视化句子语法结构（需在Jupyter环境中运行）
 from spacy import displacy
 displacy.render(doc, style="dep", jupyter=True)
 ```
 
-> spaCy 处理速度比 NLTK 快 10 倍（每秒 10 万字），也支持中文，更适合放进实际项目；代价是预训练模型占点空间（最小模型 3MB，大模型 1.5GB）。
+spaCy 处理速度比 NLTK 快 10 倍（每秒 10 万字），也支持中文，更适合放进实际项目；代价是预训练模型占点空间（最小模型 3MB，大模型 1.5GB）。
 
-### 3.3 工具选择指南
+### 怎么选
 
 | 场景 | 推荐工具 | 理由 |
 |------|----------|------|
-| 学习NLP原理 | NLTK | 代码透明，教程丰富 |
-| 处理中文文本 | spaCy+中文模型/Jieba | 专门优化的中文分词 |
+| 学习 NLP 原理 | NLTK | 代码透明，教程丰富 |
+| 处理中文文本 | spaCy + 中文模型 / Jieba | 专门优化的中文分词 |
 | 生产环境部署 | spaCy | 速度快，内存占用低 |
-| 教学/科研 | NLTK | 支持自定义算法实验 |
+| 教学 / 科研 | NLTK | 支持自定义算法实验 |
 
-## 四、从零开始的情感分析项目
+## 用 IMDB 数据做一个情感分析
 
-这里用 IMDB 电影评论数据集做一个简单的情感分析练习：自动判断影评是正面还是负面评价。
+这里用 IMDB 电影评论数据集跑一个简单的情感分析：自动判断影评是正面还是负面评价。
 
-### 4.1 项目准备
+### 准备数据和依赖
 
-**1. 下载数据集**  
-IMDB数据集包含5万条标注好的电影评论（2.5万训练/2.5万测试）：  
+IMDB 数据集包含 5 万条标注好的电影评论（2.5 万训练 / 2.5 万测试）：  
 [http://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz](http://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz)  
-下载后解压到本地，得到`train/pos`（正面评论）、`train/neg`（负面评论）等文件夹。
+下载后解压到本地，能看到 `train/pos`（正面评论）、`train/neg`（负面评论）等目录。
 
-**2. 安装必要库**
+安装依赖：
+
 ```bash
 pip install nltk pandas scikit-learn
 ```
 
-### 4.2 数据预处理
+### 数据预处理
 
 ```python
 import os
@@ -197,7 +199,7 @@ def preprocess_text(text):
 processed_texts = [preprocess_text(text) for text in train_texts]
 ```
 
-### 4.3 特征提取与模型训练
+### 特征提取与训练
 
 ```python
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -227,50 +229,37 @@ for review, pred in zip(test_reviews, predictions):
     print(f"预测情感: {'正面' if pred == 1 else '负面'}\n")
 ```
 
-### 4.4 项目改进方向
+### 可以继续改的地方
 
-1. 换更复杂的模型，比如把朴素贝叶斯换成 SVM 或深度学习模型（如 LSTM）。
-2. 改进预处理，比如加上词形还原（把 "running" 归到 "run"）。
-3. 调整参数，比如 TF-IDF 的 `max_features` 和模型超参数。
-4. 换成中文数据试试，可以用 [ChnSentiCorp 中文情感数据集](https://github.com/open-source-toolkit/78ecd) 替代 IMDB。
+跑通之后还可以试试：把朴素贝叶斯换成 SVM 或 LSTM；在预处理里加上词形还原（把 "running" 归到 "run"）；调一下 TF-IDF 的 `max_features` 和模型参数；或者把英文影评换成 [ChnSentiCorp 中文情感数据集](https://github.com/open-source-toolkit/78ecd)。
 
-## 五、2025年NLP学习资源推荐
+## 学习资源
 
-### 入门教程
-- **CSDN博客**：《Python自然语言处理入门指南:从基础到实战》  
-  [https://blog.csdn.net/2501_91483145/article/details/148747780](https://blog.csdn.net/2501_91483145/article/details/148747780)（2025年6月更新）
+入门教程：
 
-- **Udemy课程**：《2025 Natural Language Processing (NLP) Mastery in Python》  
-  [https://www.udemy.com/course/nlp-in-python/](https://www.udemy.com/course/nlp-in-python/)（包含38小时视频教程）
+- CSDN 博客：《Python自然语言处理入门指南:从基础到实战》  
+  [https://blog.csdn.net/2501_91483145/article/details/148747780](https://blog.csdn.net/2501_91483145/article/details/148747780)（2025 年 6 月更新）
+- Udemy 课程：《2025 Natural Language Processing (NLP) Mastery in Python》  
+  [https://www.udemy.com/course/nlp-in-python/](https://www.udemy.com/course/nlp-in-python/)（包含 38 小时视频教程）
 
-### 免费数据集
-- **英文资源**：
-  - IMDB影评（情感分析）：[http://ai.stanford.edu/~amaas/data/sentiment/](http://ai.stanford.edu/~amaas/data/sentiment/)
-  - 20 Newsgroups（文本分类）：[http://qwone.com/~jason/20Newsgroups/](http://qwone.com/~jason/20Newsgroups/)
+免费数据集：
 
-- **中文资源**：
-  - CLUE基准数据集：[https://github.com/CLUEbenchmark/CLUEDatasetSearch](https://github.com/CLUEbenchmark/CLUEDatasetSearch)（包含情感分析、NER等任务）
-  - 酒店评论数据集：[https://github.com/open-source-toolkit/78ecd](https://github.com/open-source-toolkit/78ecd)
+- IMDB 影评（英文情感分析）：[http://ai.stanford.edu/~amaas/data/sentiment/](http://ai.stanford.edu/~amaas/data/sentiment/)
+- 20 Newsgroups（英文文本分类）：[http://qwone.com/~jason/20Newsgroups/](http://qwone.com/~jason/20Newsgroups/)
+- CLUE 基准数据集（中文，含情感分析、NER 等任务）：[https://github.com/CLUEbenchmark/CLUEDatasetSearch](https://github.com/CLUEbenchmark/CLUEDatasetSearch)
+- 酒店评论数据集（中文）：[https://github.com/open-source-toolkit/78ecd](https://github.com/open-source-toolkit/78ecd)
 
-### 进阶工具
-- Hugging Face Transformers：直接加载和使用 BERT、GPT 等预训练模型  
-  [https://huggingface.co/docs/transformers](https://huggingface.co/docs/transformers)
-- Jieba 分词：常用的中文分词库  
-  [https://github.com/fxsjy/jieba](https://github.com/fxsjy/jieba)
+进阶工具：
 
-## 六、小结与下一步
+- Hugging Face Transformers（直接加载 BERT、GPT 等预训练模型）：[https://huggingface.co/docs/transformers](https://huggingface.co/docs/transformers)
+- Jieba 分词（常用的中文分词库）：[https://github.com/fxsjy/jieba](https://github.com/fxsjy/jieba)
 
-传统 NLP 的基本套路其实就是这三步：**文本清洗分词 → 转成数值向量（如 TF-IDF） → 喂给分类器训练**。跑通上面的 IMDB 影评分类后，如果想继续往下学，可以顺着这几个方向试手：
+传统 NLP 的流程基本就是清洗分词、转成数值向量（如 TF-IDF）、再喂给分类器。后面想往下学的话，可以接着看词向量（Word2Vec / GloVe）、用 `jieba` 跑一遍中文评论数据集，或者直接拿 Hugging Face `transformers` 加载 BERT 做微调对比。
 
-1. **词向量（Word2Vec / GloVe）**：解决 TF-IDF 无法表达近义词关系的问题；
-2. **中文分词与数据集**：试试用 `jieba` 配合中文评论数据集跑一遍同样的流程；
-3. **预训练模型**：直接用 Hugging Face `transformers` 加载 BERT 做微调，看看准确率比朴素贝叶斯能提升多少。
+## 常用 NLP 术语表
 
---- 
-
-**附录：常用NLP术语表**
-- **语料库（Corpus）**：用于训练模型的文本集合
-- **词向量（Word Embedding）**：将词语映射为数值向量的技术
-- **TF-IDF**：衡量词语在文档中重要性的指标
-- **NER**：命名实体识别（识别人名、地名等）
-- **依存句法分析**：分析句子中词语之间的语法关系
+- 语料库（Corpus）：用于训练模型的文本集合
+- 词向量（Word Embedding）：将词语映射为数值向量的技术
+- TF-IDF：衡量词语在文档中重要性的指标
+- NER：命名实体识别（识别人名、地名等）
+- 依存句法分析：分析句子中词语之间的语法关系

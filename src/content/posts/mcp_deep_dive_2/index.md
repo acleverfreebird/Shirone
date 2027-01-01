@@ -14,86 +14,69 @@ series: 'MCP开发实战'
 seriesOrder: 2
 ---
 
-> 距离上一篇 MCP 教程过去一个多月，MCP 生态变化不小：Anthropic 宣布开源 MCP、首届 MCP 开发者峰会在纽约召开、安全漏洞引发讨论，Uber 和 Amazon 也公开了各自的企业级实践。这篇续作接着聊怎么从本地能跑走到生产可用。
+距离上一篇 MCP 文章过去一个多月，这个生态变化还挺快：Anthropic 宣布开源 MCP、首届 MCP 开发者峰会在纽约召开、安全漏洞引发了一波争议，Uber 和 Amazon 也公开了各自的生产落地经验。这篇接着聊一个更实际的问题：MCP 从本地能跑走到生产可用，中间会撞上什么。
 
----
+## 这一个多月，MCP 圈发生了什么
 
-## 目录
+如果还觉得 MCP 只是个“小众玩具”，大概错过了 2026 年 4 月的几件事。
 
-- [这一个多月，MCP圈到底发生了什么？](#这一个多月mcp圈到底发生了什么)
-- [Host-Client-Server模型再深入：不只是Tools](#host-client-server模型再深入不只是tools)
-- [三大改进：MCP的"上下文膨胀"有救了](#三大改进mcp的上下文膨胀有救了)
-- [Gateway模式：企业级架构的共识](#gateway模式企业级架构的共识)
-- [安全风波：MCP架构缺陷与防护指南](#安全风波mcp架构缺陷与防护指南)
-- [多Agent协作实战：让多个MCP服务器协同工作](#多agent协作实战让多个mcp服务器协同工作)
-- [MCP往哪走：2026路线图](#mcp往哪走2026路线图)
-- [写在最后](#写在最后)
+### 4 月 2-3 日 · 首届 MCP 开发者峰会
 
----
-
-## 这一个多月，MCP圈到底发生了什么？
-
-如果还觉得 MCP 只是个“小众玩具”，那大概错过了 2026 年 4 月的几件事：
-
-### 4月2-3日 · 首届MCP开发者峰会
-
-在纽约万豪侯爵酒店，约 1200 人参加了这场峰会。会上：
+在纽约万豪侯爵酒店，约 1200 人参加了这场峰会。比较受关注的几个信息：
 
 - Uber 公开了他们的 GenAI Gateway 架构，每周处理数万次 Agent 执行
-- Amazon 介绍了内部 MCP 发现基础设施，开源了 `agent-sop` 项目
-- Docker、Kong、Solo.io 等多位演讲者都提到了同一个判断：生产环境需要 MCP 网关
+- Amazon 介绍了内部 MCP 发现基础设施，并开源了 `agent-sop` 项目
+- Docker、Kong、Solo.io 等几家演讲者提到了同一个判断：生产环境需要 MCP 网关
 - Linux 基金会旗下的 x402 基金会正式启动
 
-### 4月15日 · OX Security 披露 MCP 安全漏洞
+### 4 月 15 日 · OX Security 披露 MCP 安全漏洞
 
-以色列安全公司 OX Security 发布研究报告，指出 MCP 存在架构级设计缺陷，影响 Python、TypeScript、Java、Rust 的所有 SDK。已分配 10 个 CVE 编号，均评定为“严重”级别。
+以色列安全公司 OX Security 发布研究报告，指出 MCP 存在架构级设计缺陷，影响 Python、TypeScript、Java、Rust 的所有 SDK。报告中分配了 10 个 CVE 编号，均评定为“严重”级别。
 
 > 研究团队多次向 Anthropic 通报并要求修复，被对方以“这是预期设计”为由拒绝了。
 
-### 4月19日 · Anthropic 工程师正面回应
+### 4 月 19 日 · Anthropic 工程师正面回应
 
-Anthropic 工程师 David Soria Parra 在 AI Engineer 分享会上公开回应了外界对 MCP 的批评，并公布了 2026 年的路线图。意思很明确：MCP 不会退场，而是继续往生产方向迭代。
+Anthropic 工程师 David Soria Parra 在 AI Engineer 分享会上回应了外界对 MCP 的批评，同时公布了 2026 年的路线图。态度很明确：MCP 不会退场，而是继续往生产方向迭代。
 
-### 生态数据说话
+### 生态数据
 
 | 指标 | 数值 |
 |------|------|
 | GitHub 社区 MCP Server | 超 1000 个 |
 | 主流框架支持 | LangChain、AutoGen 3.0、CrewAI、LlamaIndex 全部原生支持 |
 | 企业采用率 | 79% 企业已尝试 AI Agent，43% 已投入生产 |
-| 运维组织 | Agentic AI Foundation + Linux基金会x402 |
+| 运维组织 | Agentic AI Foundation + Linux 基金会 x402 |
 
----
+## Host-Client-Server 模型：不只是 Tools
 
-## Host-Client-Server模型再深入：不只是Tools
+上一篇主要用了 `@mcp.tool()` 装饰器，但 MCP 的能力不止 Tools。先理清楚 MCP 和传统 Function Calling 的区别。
 
-上一篇我们主要用了 `@mcp.tool()` 装饰器，但 MCP 的可不止 Tools 这一个能力。我们先搞清楚 MCP 和传统 Function Calling 的本质区别。
+### MCP 和 Function Calling 的区别
 
-### MCP vs Function Calling
-
-很多人把 MCP 误当成"升级版 Function Calling"，其实两者完全不在一个维度：
+很多人把 MCP 当成“升级版 Function Calling”，其实两者不在一个层级：
 
 | 对比维度 | Function Calling | MCP |
 |---------|-----------------|-----|
-| **层级** | 应用级集成方案 | 系统级通信协议 |
-| **通信方式** | 简单请求-响应 | 持久连接 + 会话状态管理 |
-| **能力发现** | 手动编写函数描述 | 自动发现（list_tools, list_resources） |
-| **状态管理** | 无状态 | 支持持久会话 |
-| **多框架支持** | 框架绑定 | 框架无关、跨平台 |
+| 层级 | 应用级集成方案 | 系统级通信协议 |
+| 通信方式 | 简单请求-响应 | 持久连接 + 会话状态管理 |
+| 能力发现 | 手动编写函数描述 | 自动发现（list_tools, list_resources） |
+| 状态管理 | 无状态 | 支持持久会话 |
+| 多框架支持 | 框架绑定 | 框架无关、跨平台 |
 
-简单说：**Function Calling 解决"这个AI能调什么函数"，MCP 解决"AI生态里所有组件怎么互联互通"。**
+简单说，Function Calling 解决“这个 AI 能调什么函数”，MCP 解决“不同 AI 客户端和工具服务怎么统一互通”。
 
-### MCP 的三大核心能力
+### MCP 的三种能力
 
-上一篇文章我们只用了 Tools，这里把三个能力补全：
+上一篇只用了 Tools，这里把另外两种也补上。
 
-#### 1. Tools（工具）
+#### Tools（工具）
 
 AI 主动调用的可执行函数。上一篇的 `get_current_weather` 就是 Tool。
 
-#### 2. Resources（资源）
+#### Resources（资源）
 
-Resources 是 AI 读取数据的通道。它不是让 AI 去调用动作函数，而是像读文件一样获取数据。
+Resources 是 AI 读取数据的通道。它不是让 AI 去触发某个动作，而是像读文件一样拿数据。
 
 ```python
 from mcp.server.fastmcp import FastMCP
@@ -120,9 +103,9 @@ def get_user_profile(user_id: str) -> str:
     return f"User {user_id}'s profile data"
 ```
 
-Resources 适合的场景：数据库记录、配置文件、日志文件、知识库文档。
+数据库记录、配置文件、日志文件、知识库文档，这类偏只读的数据都适合走 Resources。
 
-#### 3. Prompts（提示模板）
+#### Prompts（提示模板）
 
 Prompts 是预定义的提示模板，用来约束特定场景下的输出格式：
 
@@ -144,9 +127,9 @@ def data_analyst(query: str) -> str:
 """
 ```
 
-当用户在客户端输入"帮我看一下北京的天气"，AI 可以自动匹配 `weather_report` 这个 Prompt，得到结构化的回答。
+当用户在客户端输入“帮我看一下北京的天气”，客户端可以套用 `weather_report` 这个 Prompt，让输出更规整。
 
-### 三者的协作关系
+### 三者的关系
 
 ```
                 ┌─────────────────────────┐
@@ -165,21 +148,19 @@ def data_analyst(query: str) -> str:
                 └──────────────────────────┘
 ```
 
-Tools 负责“做事”，Resources 负责“读数据”，Prompts 负责约定提问和输出格式。三者配合起来，一个 MCP Server 的能力才比较完整。
+Tools 负责做事，Resources 负责读数据，Prompts 负责约定提问和输出格式。三者配合起来，一个 MCP Server 的能力才算完整。
 
----
+## 怎么缓解上下文膨胀
 
-## 三大改进：MCP的"上下文膨胀"有救了
-
-MCP 被批评最多的问题一直是上下文膨胀。
+MCP 被吐槽最多的问题一直是上下文膨胀。
 
 如果一个 MCP 服务器注册了 50 个 Tool，每个 Tool 的描述都有几百字，客户端一启动就得把所有定义全塞进模型上下文里。还没开始干活，窗口就已经被占掉一大半。
 
-针对这个问题，Anthropic 提出了三个层面的改进：
+针对这个问题，Anthropic 提出了三个方向的改进。
 
-### 改进一：渐进式发现（Progressive Discovery）
+### 渐进式发现（Progressive Discovery）
 
-思路是从“启动时全量加载”改成“按需加载”。模型只有真的用到某个工具时，才去查询和加载它的完整定义。
+从“启动时全量加载”改成“按需加载”。模型只有真的用到某个工具时，才去查询和加载它的完整定义。
 
 ```python
 # 之前的做法：一次性注册所有工具
@@ -196,9 +177,9 @@ def generate_report(template: str): ...
 # 当 AI 需要搜索数据库时，才去查询 search_database 的具体信息
 ```
 
-测试数据显示，这种方式能把 token 消耗降掉 85% 以上。
+据测试数据，这种方式能把 token 消耗降掉 85% 以上。
 
-### 改进二：程序化工具调用（Programmatic Tool Use）
+### 程序化工具调用（Programmatic Tool Use）
 
 传统模式下模型逐个调用工具，来回推理慢、token 耗得也多。程序化工具调用的做法是给模型一个轻量执行环境（比如 V8 或 Lua 解释器），让它直接生成代码，一次跑完多步操作：
 
@@ -216,13 +197,14 @@ def generate_report(template: str): ...
        return calculate_total(orders)
 ```
 
-把多次推理来回压缩成一次执行，延迟和开销都能省下不少。
+把多次推理来回压成一次执行，延迟和开销都能省不少。
 
-### 改进三：面向 Agent 的接口设计（Agent-Oriented Design）
+### 面向 Agent 的接口设计（Agent-Oriented Design）
 
 不要把 REST API 粗暴地一对一映射成 MCP Tool，而是按 Agent 调用的习惯来设计粒度。
 
-反面例子：把文件系统的每个动作都拆成一个独立 Tool：
+比如把文件系统的每个动作都拆成一个独立 Tool，很快就会写得又长又碎：
+
 ```python
 @mcp.tool()
 def read_file(path: str): ...
@@ -238,6 +220,7 @@ def copy_file(src: str, dst: str): ...
 ```
 
 更合理的做法是提供一个批量执行入口，让模型在服务端一次完成编排：
+
 ```python
 @mcp.tool()
 def execute_file_operations(operations_json: str) -> str:
@@ -254,17 +237,13 @@ def execute_file_operations(operations_json: str) -> str:
     return json.dumps(results)
 ```
 
-思路很直接：少让模型反复来回调用，尽量让一次调用就能完成一串操作。
+思路很朴素：少让模型来回折腾，尽量让一次调用就能干完一串活。
 
----
+## Gateway 模式：生产部署的共识
 
-## Gateway模式：企业级架构的共识
+只在本地跑个 Server 配 Claude Desktop 调试是一回事，上生产完全是另一回事。
 
-只在本地跑个 Server 配 Claude Desktop 调试是一回事，上生产环境完全是另一回事。
-
-2026 年 4 月的 MCP 开发者峰会上，不少团队都提到了同一个结论：生产环境里，MCP 需要网关（Gateway）和注册表（Registry）。
-
-### 为什么需要 Gateway？
+2026 年 4 月的 MCP 开发者峰会上，不少团队得出了同一个结论：生产环境里，MCP 需要网关（Gateway）和注册表（Registry）。
 
 ```
 ❌ 没有 Gateway：
@@ -282,16 +261,11 @@ def execute_file_operations(operations_json: str) -> str:
 
 ### Uber 的 GenAI Gateway
 
-Uber 分享的方案比较有参考价值，他们的 MCP Gateway 主要承担四件事：
+Uber 分享的方案比较有参考价值，他们的 MCP Gateway 主要干四件事：把内部数千个 API 端点自动注册到 MCP Registry（自动发现）；请求发往外部模型前先清理个人身份信息（PII 脱敏）；按角色做访问控制；以及对每周数万次 Agent 执行全部留痕。
 
-1. 自动发现：把内部数千个 API 端点自动注册到 MCP Registry；
-2. PII 脱敏：请求发往外部模型前，先清理个人身份信息；
-3. 权限控制：按角色做访问控制；
-4. 执行跟踪：每周数万次 Agent 执行全部留痕。
+### 用 Python 写一个轻量 Gateway 演示
 
-### 用 Python 实现一个轻量级 MCP Gateway
-
-虽然企业级方案通常用 Kong、Envoy 等网关，但为了理解核心原理，我们可以写一个简单的 MCP Gateway：
+实际生产通常会用 Kong、Envoy 这类成熟网关，这里写个简化版方便看清职责划分：
 
 ```python
 # mcp_gateway.py — 轻量级 MCP 网关
@@ -375,7 +349,7 @@ async def discover_servers():
     }
 ```
 
-启动后，Agent 不再直接访问 MCP Server，而是通过 Gateway：
+启动后，Agent 不再直接连后端的 MCP Server，而是统一走 Gateway：
 
 ```bash
 # 查询天气 → 路由到 weather 服务器
@@ -388,38 +362,34 @@ curl http://localhost:8000/discovery
 # → {"weather": {"description": "天气查询服务"}, ...}
 ```
 
-这只是个演示用的简易 demo，不过职责划分和大型方案是一样的：网关层负责治理，MCP Server 只负责业务。
+这只是个演示 demo，不过职责划分跟大厂方案是一样的：网关层管治理，MCP Server 只管业务。
 
----
+## OX Security 披露的安全问题
 
-## 安全风波：MCP架构缺陷与防护指南
+4 月 15 日，OX Security 的报告把 MCP 的安全争议摆到了台面上。
 
-4 月 15 日，OX Security 发布的报告把 MCP 的安全问题摆到了台面上。
+### 报告指出了什么
 
-### 到底出了什么事？
-
-MCP 协议的设计存在**架构级缺陷**，导致四种攻击路径：
+报告认为 MCP 协议设计存在架构级缺陷，列出了四种攻击路径：
 
 | 攻击方式 | 描述 | 影响 |
 |---------|------|------|
-| 未认证的UI注入 | 攻击者篡改系统界面 | 钓鱼攻击 |
+| 未认证的 UI 注入 | 攻击者篡改系统界面 | 钓鱼攻击 |
 | 安全加固绕过 | 突破现有防护机制 | 权限提升 |
 | 提示词注入 | 操纵大模型行为 | 数据泄露 |
 | 恶意插件分发 | 扩散攻击载荷 | 远程控制 |
 
-研究团队称，已影响 **3.2万个代码仓库**，**超20万台服务器** 存在潜在暴露风险。
+研究团队称，受影响的潜在暴露面涉及 3.2 万个代码仓库和超过 20 万台服务器。
 
 ### Anthropic 的回应
 
-面对 OX Security 的多次通报，Anthropic 的回应是：
+面对 OX Security 的多次通报，Anthropic 的回应是：“当前架构属于预期设计，无需修改。”
 
-> "当前架构属于**预期设计**，无需修改。"
+这个说法引发了不少讨论。从协议设计者的角度看，MCP 是底层通信协议，安全应该交给应用层和网关层去兜底，就像 HTTP 本身不负责 TLS 加密一样。
 
-这个回应引发了不少争议。从 Anthropic 的角度看，MCP 是底层协议，安全应该交给应用层和网关层去处理，类似于 HTTP 本身不负责 TLS 加密。
+### 部署时能做的防护
 
-### 你能做什么？
-
-不管协议层后续怎么改，先把自己的部署守住：
+不管协议层后面改不改，先把自己的服务守住：
 
 ```python
 # 安全启动MCP服务器的模板
@@ -439,34 +409,25 @@ if __name__ == "__main__":
     )
 ```
 
-**安全自查清单：**
+自查清单：
 
-- [ ] MCP Server 没有直接暴露在公网（使用内网 + Gateway）
-- [ ] 所有 MCP 输入视为不可信数据，做好校验和过滤
-- [ ] 使用沙箱（Docker/nsjail）隔离 MCP Server 运行环境
-- [ ] API Key 和密钥放在环境变量，不要硬编码
-- [ ] 使用最小权限原则，不给 MCP Server 多余的系统权限
+- [ ] MCP Server 没有直接暴露在公网（走内网 + Gateway）
+- [ ] 所有 MCP 输入都当成不可信数据，做好校验和过滤
+- [ ] 用沙箱（Docker / nsjail）隔离 MCP Server 运行环境
+- [ ] API Key 和密钥放环境变量，不硬编码
+- [ ] 按最小权限原则运行，不给多余的系统权限
 - [ ] 及时更新 MCP SDK 版本
-- [ ] 生产环境加 Gateway 层做认证和审计
+- [ ] 生产环境加上 Gateway 层做认证和审计
 
----
+## 多个 MCP Server 怎么协作
 
-## 多Agent协作实战：让多个MCP服务器协同工作
+前面聊完架构，下面写一个能跑起来的多 Server 协作例子。
 
-前面聊完原理和架构，下面写一个能跑起来的多 Server 协作例子。
+场景很简单：做一个“智能工作助手”，能查天气、读本地笔记、做数学计算。三个独立的 MCP Server，由一个协调器统一调度。
 
-### 场景设定
+### Step 1：搭三个 MCP Server
 
-假设我们需要一个"智能工作助手"，它可以：
-1. 查询天气（刚才写的天气服务器）
-2. 读取本地文件（文件服务器）
-3. 执行代码计算（计算服务器）
-
-三个独立的 MCP Server，通过一个协调器 Agent 统一调度。
-
-### Step 1：搭建三个 MCP Server
-
-**天气服务器**（复用上一篇的代码，精简版）：
+先写天气服务器（上一篇代码的精简版）：
 
 ```python
 # weather_server.py
@@ -489,7 +450,7 @@ if __name__ == "__main__":
     mcp.run(transport='stdio')
 ```
 
-**文件服务器**：
+再写文件服务器：
 
 ```python
 # file_server.py
@@ -523,7 +484,7 @@ if __name__ == "__main__":
     mcp.run(transport='stdio')
 ```
 
-**计算服务器**：
+最后是计算服务器：
 
 ```python
 # calc_server.py
@@ -555,9 +516,9 @@ if __name__ == "__main__":
     mcp.run(transport='stdio')
 ```
 
-### Step 2：构建 MCP 协调器客户端
+### Step 2：写一个协调器客户端
 
-现在写一个协调器，同时连接三个 MCP Server，并根据用户问题自动选择合适的工具：
+协调器同时连接三个 MCP Server，汇总工具表并按工具名路由调用：
 
 ```python
 # orchestrator.py — 多MCP Server协调器
@@ -697,30 +658,19 @@ if __name__ == "__main__":
 🤖 AI: ['todo.md', 'ideas.md']
 ```
 
-### 核心思路
+这个 `MCPOrchestrator` 做的事很直接：启动并管理多个 MCP Server 子进程和 Session，把各 Server 的 Tools 汇总到一张表里，按工具名路由调用，增减 Server 也不用动整体结构。如果想再往后做，可以把它接进 LangGraph 或 AutoGen 3.0，让模型自己决定什么时候调哪个 Server 的工具。
 
-这个 `MCPOrchestrator` 逻辑不复杂，主要做了四件事：
+## MCP 2026 路线图
 
-1. 连接管理：启动多个 MCP Server 子进程并建立 Session；
-2. 统一注册表：把各 Server 的 Tools 汇总到一张注册表里；
-3. 自动路由：按工具名找到对应 Server 并转发调用；
-4. 热插拔：增减 Server 不需要改动整体结构。
+最后看一眼 Anthropic 工程师在 4 月 19 日分享会上公布的 2026 路线图：
 
-如果想再往前走一步，可以把这个 Orchestrator 接进 LangGraph 或 AutoGen 3.0，让 LLM 自己决定什么时候调哪个 Server 的工具。
+### 无状态传输协议（2026 年 6 月）
 
----
+和 Google 团队合作开发，目标是解决当前 Streamable HTTP 在云原生环境（Cloud Run、Kubernetes）里难以水平扩展的问题。落地后，MCP Server 在 K8s 里可以更像普通 REST API 一样做自动伸缩，不用再死守长连接状态。
 
-## MCP往哪走：2026路线图
+### Server Discovery（服务器发现）
 
-最后，来看看 Anthropic 工程师在4月19日分享会上公布的 **MCP 2026 路线图**。这些新特性将在未来几个月陆续落地：
-
-### 1. 无状态传输协议（2026年6月）
-
-与 Google 团队合作开发，目标是解决当前 Streamable HTTP 在云原生环境（Cloud Run、Kubernetes）中难以水平扩展的问题。落地后，MCP Server 在 K8s 里可以更像普通 REST API 一样做自动伸缩，不用再死守长连接状态。
-
-### 2. Server Discovery（服务器发现）
-
-通过标准化的 `well-known URL`，让爬虫、浏览器和 Agent 在访问一个网站时能自动发现其背后是否关联了 MCP 服务器。
+通过标准化的 `well-known URL`，让爬虫、浏览器和 Agent 访问一个网站时能自动发现背后是否挂了 MCP 服务器。
 
 ```bash
 # 访问某个网站时，Agent 会自动检查
@@ -730,23 +680,17 @@ GET https://example.com/.well-known/mcp.json
 
 相当于给网站多加了一层 Agent 可读的发现接口。
 
-### 3. MCP Apps（自带UI的Agent）
+### MCP Apps（自带 UI 的 Agent）
 
-这是比较实验性的一个方向：Agent 不再只依赖宿主产品的界面，而是可以通过 MCP Server 直接返回自己的 Web UI。比如查天气时，不只给一段文字，还能直接渲染一个带地图的天气面板。
+这个方向还比较实验性：Agent 不再只依赖宿主产品的界面，而是通过 MCP Server 直接返回自己的 Web UI。比如查天气时，不只给一段文字，还能直接渲染一个带地图的天气面板。
 
-### 4. Skills over MCP
+### Skills over MCP
 
 领域知识（Skills）不再依赖插件或注册中心，而是直接通过 MCP Server 随工具一起分发给 Agent。
 
----
-
-## 写在最后
-
-如果说上一篇解决的是怎么把一个本地 MCP Server 跑起来，这一篇聊的就是当工具变多、团队要上生产时绕不开的几个现实问题：怎么控制上下文体积、怎么用 Gateway 收拢权限，以及怎么用 Orchestrator 把多个 Server 串起来。
-
 下一篇打算接着聊聊 MCP 服务器的容器化部署，以及怎么跟 OAuth 2.1 做认证集成。
 
-### 资源链接
+## 资源链接
 
 - [MCP 官方文档](https://modelcontextprotocol.io/)：协议规范和参考文档
 - [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)：官方 Python 实现

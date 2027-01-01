@@ -10,8 +10,6 @@ draft: false
 lang: "zh-CN"
 ---
 
-## 前言
-
 ![Kali Linux on WSL2](4ad6becfee1b.jpg)
 
 Kali Linux 是面向安全研究、渗透测试和数字取证的 Linux 发行版。用 WSL2 就能在 Windows 11 上直接跑，不用专门开虚拟机或者装双系统。
@@ -20,7 +18,7 @@ Kali Linux 是面向安全研究、渗透测试和数字取证的 Linux 发行�
 
 > 重要提醒：Kali Linux 中的安全工具只能用于授权环境、靶场、实验室或自己拥有的系统。不要对未授权目标进行扫描、攻击或测试。
 
-## 1. 准备条件
+## 准备条件
 
 ![WSL2 架构图](4ca14c7bb2fe.png)
 
@@ -40,7 +38,7 @@ wsl --status
 
 如果命令不存在或提示未安装，就继续执行下一节。
 
-## 2. 安装 WSL2
+## 安装 WSL2
 
 ![安装 WSL2](d6f84d3d72c8.webp)
 
@@ -82,9 +80,9 @@ wsl --set-version <发行版名称> 2
 wsl --set-version kali-linux 2
 ```
 
-## 3. 安装 Kali Linux
+## 安装 Kali Linux
 
-### 3.1 使用 WSL 命令安装
+### 使用 WSL 命令安装
 
 在 PowerShell 中列出可安装的发行版：
 
@@ -106,13 +104,13 @@ wsl -d kali-linux
 
 首次启动会要求创建 Linux 用户名和密码。密码给 Kali 里的 sudo 用，输入时不回显字符，正常敲完回车就行。
 
-### 3.2 使用 Microsoft Store 安装
+### 使用 Microsoft Store 安装
 
 ![Microsoft Store 搜索 Kali Linux](fc92c4ff9c3e.jpg)
 
 也可以打开 Microsoft Store，搜索 "Kali Linux"，点击安装。安装完成后从开始菜单启动 Kali Linux，并完成首次用户初始化。
 
-### 3.3 检查发行版状态
+### 检查发行版状态
 
 ![wsl --list --verbose](a8c99ada0735.png)
 
@@ -135,7 +133,7 @@ wsl --list --verbose
 wsl --set-version kali-linux 2
 ```
 
-## 4. 初始化 Kali Linux
+## 初始化 Kali Linux
 
 ![Kali Linux 终端](d8b4e3233c8a.jpg)
 
@@ -166,7 +164,7 @@ uname -a
 sudo apt install -y curl wget git vim nano unzip zip ca-certificates gnupg lsb-release
 ```
 
-## 5. 配置 systemd
+## 配置 systemd
 
 ![编辑 wsl.conf](40138ac716d5.png)
 
@@ -207,7 +205,7 @@ systemctl status
 
 如果能看到 systemd 状态信息，说明启用成功。
 
-## 6. 安装 Kali 常用工具
+## 安装 Kali 常用工具
 
 ![Metasploit 控制台](88455a8afe49.png)
 
@@ -239,11 +237,11 @@ dig example.com
 
 请只在授权目标上运行测试命令。
 
-## 7. 文件路径与目录使用
+## 文件路径与目录使用
 
 WSL2 可以访问 Windows 文件，也可以从 Windows 访问 WSL 文件。
 
-### 7.1 在 Kali 中访问 Windows 文件
+### 在 Kali 中访问 Windows 文件
 
 ![WSL 访问 Windows 文件](2785265656ff.png)
 
@@ -259,7 +257,7 @@ cd /mnt/c/Users
 cd /mnt/c/Users/Alice/Desktop
 ```
 
-### 7.2 在 Windows 中访问 Kali 文件
+### 在 Windows 中访问 Kali 文件
 
 ![资源管理器访问 WSL](59724e303c57.jpg)
 
@@ -275,7 +273,7 @@ cd /mnt/c/Users/Alice/Desktop
 explorer.exe .
 ```
 
-### 7.3 性能建议
+### 性能建议
 
 如果是 Linux 项目，建议放在 Kali 自己的 Linux 文件系统中，例如：
 
@@ -286,7 +284,7 @@ cd ~/projects
 
 不要把大量 Linux 项目放在 `/mnt/c` 下长期编译，否则文件 I/O 可能明显变慢。
 
-## 8. 使用图形界面
+## 使用图形界面
 
 ![Win-KeX 图形桌面](a9db724a7fc6.png)
 
@@ -331,7 +329,7 @@ wsl --shutdown
 
 然后重新进入 Kali 再启动 KeX。
 
-## 9. 网络与端口访问
+## 网络与端口访问
 
 ![WSL2 网络互通](9ea426b038fe.jpg)
 
@@ -361,7 +359,7 @@ hostname -I
 
 WSL2 重启后 IP 可能会变，本机开发直接用 `localhost` 就行。
 
-## 10. 配置 Windows Terminal
+## 配置 Windows Terminal
 
 ![Windows Terminal 配置](9f9a1eb13031.jpg)
 
@@ -387,7 +385,7 @@ wsl
 
 就会进入 Kali Linux。
 
-## 11. 备份、导出与迁移
+## 备份、导出与迁移
 
 ![wsl --help 导出导入](9437d6cdb76c.png)
 
@@ -419,9 +417,9 @@ wsl --unregister kali-linux-restored
 
 注意：注销会删除该发行版内的所有数据，执行前确认备份好了。
 
-## 12. 常见问题排查
+## 常见问题排查
 
-### 12.1 WSL 安装失败
+### WSL 安装失败
 
 先更新 WSL：
 
@@ -434,7 +432,7 @@ wsl --shutdown
 
 如果提示虚拟化不可用，请检查 BIOS/UEFI 中是否启用了 Intel VT-x 或 AMD-V。
 
-### 12.2 apt 更新很慢
+### apt 更新很慢
 
 可以更换 Kali 软件源。编辑 sources.list：
 
@@ -454,7 +452,7 @@ deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmwa
 sudo apt update
 ```
 
-### 12.3 忘记 Kali 用户密码
+### 忘记 Kali 用户密码
 
 在 PowerShell 中以 root 进入 Kali：
 
@@ -474,7 +472,7 @@ passwd your_username
 exit
 ```
 
-### 12.4 WSL 占用磁盘过大
+### WSL 占用磁盘过大
 
 先在 Kali 中清理缓存：
 
@@ -491,7 +489,7 @@ wsl --shutdown
 
 如果仍然占用很大，可以考虑导出再导入发行版，或使用 Windows 的虚拟磁盘压缩方法。
 
-### 12.5 某些工具无法使用
+### 某些工具无法使用
 
 WSL2 不是完整虚拟机，以下能力可能受限：
 
@@ -503,7 +501,7 @@ WSL2 不是完整虚拟机，以下能力可能受限：
 
 遇到这些需求时，建议使用 Kali 虚拟机、实体机或专门实验环境。
 
-## 13. 日常使用建议
+## 日常使用建议
 
 平时顺手的做法大概就这几条：Windows Terminal 直接开 Kali，项目放 `~/projects`，定期跑 `sudo apt update && sudo apt full-upgrade -y`，工具按需装别一把全装，折腾实验前先导出备份，并且只在授权靶场和合法范围内测试。
 
@@ -519,7 +517,5 @@ cd ~/projects/security-lab
 ```bash
 nano notes.md
 ```
-
-## 小结
 
 日常刷 CTF 题目、调试 Web 安全工具或者写 Python 脚本，WSL2 里的 Kali 比开 VMware 轻快得多；但如果碰到需要抓无线包、直通 USB 网卡或折腾底层网络栈的场景，还是老老实实切回完整虚拟机更省时间。

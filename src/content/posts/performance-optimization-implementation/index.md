@@ -14,9 +14,7 @@ series: '性能优化'
 seriesOrder: 1
 ---
 
-> 记录一下给博客做性能优化的几个关键改动：给统计接口加 Redis 缓存、调整 Vite 分包、配置 Vercel 静态资源缓存头以及图片懒加载。
-
----
+记录一下给博客做性能优化的几个改动：给统计接口加 Redis 缓存、调整 Vite 分包、配置 Vercel 静态资源缓存头以及图片懒加载。
 
 ## 优化概览
 
@@ -28,15 +26,11 @@ seriesOrder: 1
 | 图片优化 | 懒加载 + 响应式图片 | LCP ↓ 60% |
 | 部署优化 | Vercel ISR + 资源压缩 | TTFB ↓ 40% |
 
----
-
 ## 具体改动
 
 ### 1. API 性能优化
 
 优化前统计接口响应时间大概在 500ms 左右，切页面时会有点拖沓。加了一层 Redis 缓存之后，命中缓存时能降到 50ms 上下。
-
-#### 代码实现
 
 ```typescript
 // src/pages/api/stats/total.ts
@@ -71,17 +65,9 @@ export const GET: APIRoute = async () => {
 };
 ```
 
-#### 表现
-
-- 缓存未命中：~500ms
-- 缓存命中：~50ms（快约 10x）
-- 缓存命中率：预计 85%+
-
----
+效果上，缓存未命中约 500ms，命中约 50ms，命中率预计在 85% 以上。
 
 ### 2. 构建配置优化
-
-#### Vite 构建配置
 
 调整一下 Vite 的压缩和分包配置，让产物体积小一点、缓存粒度更合理：
 
@@ -128,17 +114,9 @@ export default defineConfig({
 });
 ```
 
-#### 变化
-
-- JS 包体积减少 25-30%
-- CSS 压缩提升 15-20%
-- 构建时间提升 10%
-
----
+预期能把 JS 包体积压掉 25-30%，CSS 压缩提升 15-20%，构建时间快 10% 左右。
 
 ### 3. Vercel 部署优化
-
-#### 缓存策略配置
 
 按资源类型分开设置缓存头：带哈希的静态资源走长缓存，接口用短缓存配合 `stale-while-revalidate`。
 
@@ -178,8 +156,6 @@ export default defineConfig({
 | 图片资源 | max-age=31536000, immutable | 永久缓存 |
 | API 响应 | s-maxage=60, stale-while-revalidate=300 | 边缘缓存 60 秒 |
 | HTML | max-age=0, must-revalidate | 始终验证 |
-
----
 
 ### 4. 图片懒加载实现
 
@@ -263,13 +239,7 @@ export function setupLazyLoad(
 </script>
 ```
 
-#### 性能收益
-
-- 首屏图片减少 60-80%
-- LCP 改善 40-60%
-- 节省带宽 50%+
-
----
+这样首屏图片能减少 60-80%，LCP 改善 40-60%，带宽也能省一半以上。
 
 ### 5. 性能监控
 
@@ -333,8 +303,6 @@ const isProduction = import.meta.env.PROD;
 | FCP | 首次内容绘制 | < 1.8s |
 | TTFB | 首字节时间 | < 600ms |
 
----
-
 ## 性能目标
 
 ### Core Web Vitals 目标
@@ -359,8 +327,6 @@ const isProduction = import.meta.env.PROD;
 - Accessibility：> 95
 - Best Practices：> 90
 - SEO：> 95
-
----
 
 ## 本地构建与测试
 
@@ -417,8 +383,6 @@ console.log(window.__performanceVitals);
 # }
 ```
 
----
-
 ## 验证方法
 
 ### 1. 使用 Lighthouse
@@ -445,8 +409,6 @@ lighthouse https://your-site.com --output html --output-path ./report.html
 3. 选择 Performance 和 Desktop/Mobile
 4. 点击 "Analyze page load"
 
----
-
 ## 检查清单
 
 ### 部署前
@@ -465,19 +427,15 @@ lighthouse https://your-site.com --output html --output-path ./report.html
 - [ ] 图片懒加载和性能监控正常
 - [ ] 桌面端与移动端 Lighthouse 评分 > 90
 
----
-
 ## 后续可以继续做的事
 
-- **短期（1-2 周）**：按需加 Service Worker 离线缓存、内联首屏关键 CSS、给自定义字体配 `font-display: swap` 并预加载。
-- **中期（1 个月）**：梳理 CDN 缓存规则、补齐 Redis 持久化和查询调整、加必要的 DNS 预解析和资源预连接。
-- **长期**：如果以后访问量上来了，可以考虑接 Sentry 或 RUM 监控，再结合实际数据调缓存策略和资源加载顺序。
-
----
+- 短期（1-2 周）：按需加 Service Worker 离线缓存、内联首屏关键 CSS、给自定义字体配 `font-display: swap` 并预加载。
+- 中期（1 个月）：梳理 CDN 缓存规则、补齐 Redis 持久化和查询调整、加必要的 DNS 预解析和资源预连接。
+- 长期：如果以后访问量上来了，可以考虑接 Sentry 或 RUM 监控，再结合实际数据调缓存策略和资源加载顺序。
 
 ## 常见问题排查
 
-### 问题1: 缓存未命中率高
+### 缓存未命中率高
 
 ```bash
 # 检查Redis连接
@@ -490,15 +448,13 @@ redis-cli keys "cached:*"
 redis-cli TTL cached:totals
 ```
 
-### 问题 2：图片加载缓慢
+### 图片加载缓慢
 
 先看图片是不是已经转成 WebP，再确认懒加载脚本有没有正常初始化、`data-src` 有没有设对，以及控制台里有没有报错。
 
-### 问题 3：API 响应慢
+### API 响应慢
 
 查一下 Redis 缓存有没有生效、响应头里的 `X-Cache` 是 `HIT` 还是 `MISS`，以及 `stale-while-revalidate` 和 Vercel Edge Network 配置。
-
----
 
 ## 相关资源
 
@@ -516,9 +472,5 @@ redis-cli TTL cached:totals
 - [web.dev Performance](https://web.dev/performance/)
 - [MDN Web Performance](https://developer.mozilla.org/en-US/docs/Web/Performance)
 - [Chrome Developers](https://developer.chrome.com/docs/lighthouse/)
-
----
-
-## 小结
 
 一轮折腾下来，感知最明显的其实就两件事：一是把统计接口的数据库直查换成了 Redis 缓存 + `stale-while-revalidate`，消除了每次切页面的等待感；二是把图片统一转成 WebP 并配上懒加载，首屏体积一下子轻了很多。

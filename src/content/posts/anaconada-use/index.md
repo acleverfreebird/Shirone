@@ -25,33 +25,29 @@ seriesOrder: 1
 
 ![Anaconda](./images/67544dd9af8a.png)
 
-## Anaconda 是什么？为什么使用它？
+## Anaconda 是什么
 
-Anaconda 是面向数据科学、机器学习和 Python 开发的发行版，集成了 Python、Conda 包管理器、虚拟环境管理以及 Jupyter Notebook 等常用工具。本教程适合零基础读者，将依次讲解 Anaconda 安装、Conda 环境管理、国内镜像源配置、pip 换源和常见问题排查。
+Anaconda 是面向数据科学、机器学习和 Python 开发的发行版，把 Python 解释器、Conda 包管理器、虚拟环境管理以及 Jupyter Notebook 等常用工具打包在了一起。
 
 ![Python 编程入门学习](./images/444c882f01f0.jpg)
 
-**为什么很多人入门先装 Anaconda？**
-
-简单来说，Anaconda 把 Python 解释器、Conda 包管理器和常用科学计算库（NumPy、pandas、Matplotlib 等）打包在了一起。除了省去逐个装库的麻烦，它最实用的地方是**隔离不同项目的运行环境**，不至于装新包时把原来的项目依赖冲坏。对刚接触数据分析或机器学习的人来说，上手比较省心。
+它除了省去逐个装 NumPy、pandas、Matplotlib 这类库的麻烦，最实用的地方是**隔离不同项目的运行环境**，不至于装新包时把原来的项目依赖冲坏。
 
 ![Python 数据科学生态系统](./images/f70d8672ed3c.png)
 
-上图展示了 Python 数据科学生态的主要组件，Anaconda 把这些原本分散的工具打包到了一起，省得一个个装。
+上图展示了 Python 数据科学生态的主要组件。
 
-## Anaconda 安装前的准备工作
+## 安装前的准备
 
-不需要编程基础，跟着命令复制粘贴就能走完。前几步大多在图形界面里点点鼠标，整个安装加配置大概需要 10 分钟左右，网络慢的话可能会久一点。文末也整理了几个新手常遇到的问题。
+前几步大多在图形界面里点点鼠标，整个安装加配置大概 10 分钟左右，网络慢的话可能会久一点。文末也整理了几个常见的问题。
 
----
-
-## 第一步：下载并安装 Anaconda
+## 下载并安装 Anaconda
 
 ![Anaconda Navigator 界面](./images/64174c702d1c.jpg)
 
 上图是安装完成后打开的 **Anaconda Navigator**，也就是 Anaconda 自带的图形化界面。平时启动 Jupyter Notebook、Spyder 或管理环境和包都可以在这里点，不一定要敲命令。
 
-### 1.1 下载 Windows、macOS 或 Linux 安装包
+### 下载安装包
 
 官方下载地址：https://www.anaconda.com/download
 
@@ -65,7 +61,7 @@ Anaconda 是面向数据科学、机器学习和 Python 开发的发行版，集
 
 > 安装包约 950 MB，如果浏览器下载容易中断，可以用迅雷、IDM 这类下载工具。
 
-### 1.2 Windows 安装步骤
+### Windows 安装步骤
 
 ![Anaconda 安装向导界面](./images/5004b0f78808.png)
 
@@ -78,7 +74,7 @@ Anaconda 是面向数据科学、机器学习和 Python 开发的发行版，集
    - **"Register Anaconda3 as my default Python"**：把 Anaconda 设为系统默认 Python。
 6. 等进度条走完后，取消勾选 "Learn about Anaconda Cloud"，点 **"Finish"**。
 
-### 1.3 验证 Anaconda 和 Conda 是否安装成功
+### 验证是否安装成功
 
 ![Anaconda Prompt 终端](./images/ca6f263fd24f.png)
 
@@ -98,11 +94,7 @@ python --version
 
 如果提示“conda 不是内部或外部命令”或找不到命令，先确认安装时是否勾选了 **"Add to PATH"**。已经勾选的话重启一下电脑再试（环境变量改动有时要重启才会全局生效）；还不行就按文末「问题 1」手动添加。
 
----
-
-## 第二步：配置 Conda 和 pip 国内镜像源
-
-### 2.1 为什么需要配置国内镜像源？
+## 配置 Conda 和 pip 国内镜像源
 
 Anaconda 默认从海外官方源拉取软件包，国内直连经常速度慢或者中途超时。换源就是把下载地址切到国内高校的镜像站，平时装包会顺畅很多。
 
@@ -110,13 +102,13 @@ Anaconda 默认从海外官方源拉取软件包，国内直连经常速度慢�
 
 > 以安装 NumPy 为例，默认源通常要 2-5 分钟，换清华源后一般 5-10 秒就能装完。
 
-### 2.2 配置 Conda 清华镜像源
+### 配置 Conda 清华镜像源
 
 #### Windows 系统
 
-1. 打开 **Anaconda Prompt**：点击开始菜单 → 找到 **"Anaconda3"** 文件夹 → 点击 **"Anaconda Prompt"**（会打开一个黑色命令窗口，和普通的 cmd 长得不一样）。
+1. 打开 **Anaconda Prompt**（开始菜单 → Anaconda3 文件夹 → Anaconda Prompt）。
 
-2. 依次复制粘贴以下命令（**一行一行执行，每粘贴一行按一次回车**）：
+2. 依次执行以下命令（一行一行跑）：
 
 ```bash
 # 添加清华大学镜像源（目前国内最稳定、更新最及时的镜像站）
@@ -142,7 +134,7 @@ conda config --add channels https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/f
 conda config --set show_channel_urls yes
 ```
 
-### 2.3 配置 pip 清华镜像源
+### 配置 pip 清华镜像源
 
 pip 是 Python 自带的包管理工具，很多库只能通过 pip 安装（conda 仓库里没有的），所以同样需要配置国内源。
 
@@ -176,11 +168,9 @@ EOF
 
 > 验证方法很简单：执行 `pip install numpy`，几秒内能下载完就说明换源生效了。
 
----
+## Conda 常用命令与虚拟环境管理
 
-## 第三步：Conda 常用命令与虚拟环境管理
-
-### 3.1 创建、激活和删除 Conda 虚拟环境
+### 创建、激活和删除虚拟环境
 
 ![Python 虚拟环境概念](./images/776b3a555c3d.jpg)
 
@@ -217,7 +207,7 @@ pip install pandas matplotlib seaborn jupyter
 
 激活后命令行提示符前面会多一个 `(data-analysis)` 前缀，表示接下来的安装和运行都在这个环境里进行。
 
-### 3.2 使用 Conda 安装、更新和卸载软件包
+### 安装、更新和卸载软件包
 
 ![Python 包管理与依赖关系](./images/2752b5d121e3.png)
 
@@ -242,9 +232,7 @@ pip install pandas matplotlib seaborn jupyter
 
 注意在同一个环境里混用 conda 和 pip 有时会把依赖搞乱。真碰到不好排查的冲突，删掉环境重建往往比逐个修更快。
 
----
-
-## Anaconda 与 Conda 常见问题
+## 常见问题
 
 ![代码调试与问题排查](./images/a38202bb57a3.png)
 
@@ -317,25 +305,13 @@ mamba update --all
 
 > 装好之后，平时直接把 `conda` 换成 `mamba` 来用就行。
 
----
-
-## 小结
+## 相关资源
 
 ![Python 数据科学工作流](./images/3516487eff54.png)
 
-日常用 Anaconda 主要就是三件事：
-
-1. **确认环境变量正常**：终端里跑 `conda --version` 能正确输出版本号。
-2. **配好国内镜像源**：把 conda 和 pip 都切到清华或中科大源，省去等下载的时间。
-3. **按项目建虚拟环境**：用好 `conda create`、`conda activate`、`conda deactivate`、`conda remove`，不同项目各用各的环境。
-
----
-
-## Anaconda 与 Python 学习资源
-
 ![Jupyter Notebook 交互式编程环境](./images/c1acd5e0ca23.png)
 
-装好配顺之后，可以看看下面几个资料：
+配好环境后，平时常用的资料：
 
 - [Anaconda 官方文档](https://docs.anaconda.com)：查命令和配置细节用
 - Jupyter Notebook：Anaconda 自带（如上图所示），写数据分析代码时边跑边看结果比较方便

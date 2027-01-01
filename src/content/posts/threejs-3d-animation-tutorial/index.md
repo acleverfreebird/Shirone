@@ -503,8 +503,6 @@ const texture = loader.load(
 );
 ```
 
-## 小结
+## 后续可以看看
 
-只要先把 `Scene`、`Camera`、`Renderer` 和 `requestAnimationFrame` 渲染循环这四块主干跑通，往场景里加几何体、灯光、粒子或者控制器其实就是不断往 `scene.add()` 里塞对象的过程。
-
-如果接下来想往项目里塞外部 3D 资产，可以继续看 `GLTFLoader`（导入 Blender 导出的 `.glb/.gltf` 模型）以及 `EffectComposer`（后期辉光、景深等通道），或者直接翻阅 [Three.js 官方示例](https://threejs.org/examples/) 找现成的实现参考。
+只要先把 `Scene`、`Camera`、`Renderer` 和 `requestAnimationFrame` 这四块跑通，后面加模型、光照和粒子其实就是不断往 `scene.add()` 里塞东西。想继续往项目里塞外部 3D 资产的话，可以看 `GLTFLoader`（导入 Blender 导出的 `.glb/.gltf` 模型）和 `EffectComposer`（后期辉光、景深等通道），也可以直接翻 [Three.js 官方示例](https://threejs.org/examples/)。

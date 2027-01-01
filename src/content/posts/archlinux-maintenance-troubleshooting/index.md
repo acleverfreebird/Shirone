@@ -14,11 +14,9 @@ series: 'ArchLinux安装系列'
 seriesOrder: 3
 ---
 
-> 跑完 [ArchLinux 基础安装教程](/posts/archinstaller/) 和 [ArchLinux 桌面环境安装配置教程](/posts/archmore/) 之后，系统已经能应付日常使用了。不过 Arch 是滚动发行版，平时怎么更包、出问题去哪看日志，直接决定了它能安稳用多久。这篇把日常维护和几种常见报错的救砖命令整理在一起，留作备查。
+跑完 [ArchLinux 基础安装教程](/posts/archinstaller/) 和 [ArchLinux 桌面环境安装配置教程](/posts/archmore/) 之后，系统已经能应付日常使用了。不过 Arch 是滚动发行版，平时怎么更包、出问题去哪看日志，直接决定了它能安稳用多久。这篇把日常维护和几种常见报错的救砖命令整理在一起，留作备查。
 
 ![安装完成只是起点，建立维护习惯才是关键](./01-installation-start.jpg)
-
----
 
 ## 平时要注意的三件事
 
@@ -30,9 +28,7 @@ seriesOrder: 3
 
 ![Arch Linux 日常维护](./03-maintenance-rules.jpg)
 
----
-
-## 一、日常更新与 pacman 基本功
+## 日常更新与 pacman 基本功
 
 ![pacman 包管理器](./04-pacman-core.jpg)
 
@@ -44,10 +40,9 @@ seriesOrder: 3
 sudo pacman -Syu
 ```
 
-**命令参数说明**：
-- `-S`: 同步模式（Sync）
-- `-y`: 刷新远程软件仓库数据库（Refresh）
-- `-u`: 升级所有过期的软件包（sysUpgrade）
+- `-S`：同步模式（Sync）
+- `-y`：刷新远程软件仓库数据库（Refresh）
+- `-u`：升级所有过期的软件包（sysUpgrade）
 
 > 注意：不要用 `pacman -Sy <package>` 单独装包。只刷新数据库不升级系统会造成「部分升级（Partial Upgrade）」，新包可能依赖新版基础库，导致已有程序动态链接出错甚至系统崩溃。
 
@@ -93,16 +88,13 @@ pacman -Qtdq
 sudo pacman -Rns $(pacman -Qtdq)
 ```
 
-**参数说明**：
-- `-R`: 移除软件包
-- `-n`: 连同备份的配置文件一起删除
-- `-s`: 级联删除不再被其他包依赖的依赖项
+- `-R`：移除软件包
+- `-n`：连同备份的配置文件一起删除
+- `-s`：级联删除不再被其他包依赖的依赖项
 
 ![日常终端维护](./06-terminal-maintenance.jpeg)
 
----
-
-## 二、系统健康检查清单
+## 系统健康检查
 
 ![先了解系统基本信息：fastfetch 一目了然](./07-fastfetch-system-info.png)
 
@@ -149,9 +141,7 @@ sudo systemctl enable --now systemd-timesyncd
 
 ![一台健康 Arch 的日常面貌](./10-healthy-arch-desktop.jpg)
 
----
-
-## 三、pacman 常见报错与修复
+## pacman 常见报错与修复
 
 ![查看报错日志](./11-troubleshooting-logs.jpg)
 
@@ -212,9 +202,7 @@ package: /usr/bin/xxx exists in filesystem
    sudo pacman -S <package_name> --overwrite "/usr/bin/xxx"
    ```
 
----
-
-## 四、内核升级与引导故障恢复
+## 内核升级与引导恢复
 
 ### 1. 升级后黑屏：回退备用内核
 
@@ -272,9 +260,7 @@ reboot
 
 ![GRUB 命令行编辑界面](./19-grub-command-edit.jpeg)
 
----
-
-## 五、AUR 与第三方包管理
+## AUR 与第三方包管理
 
 如果你使用的是 `yay` 或 `paru` 等 AUR 助手：
 
@@ -305,9 +291,7 @@ yay -Sc
 
 ![在 Arch 上安装与使用 yay](./22-yay-install-usage.png)
 
----
-
-## 六、维护速查表
+## 维护速查表
 
 | 场景 | 命令 | 说明 |
 | :--- | :--- | :--- |
@@ -320,10 +304,6 @@ yay -Sc
 | **修复密钥环** | `sudo pacman-key --populate archlinux` | 重新载入官方签名公钥 |
 | **重建 initramfs** | `sudo mkinitcpio -P` | 为所有内核重新生成引导映像 |
 | **更新 GRUB 配置** | `sudo grub-mkconfig -o /boot/grub/grub.cfg` | 重新扫描并生成启动菜单 |
-
----
-
-## 结语
 
 Arch 其实没有传言中那么脆弱。平时养成习惯：用 `pacman -Syu` 完整更新、不单独 `-Sy` 装包、大更新前顺手打个快照（可以参考 [Btrfs 快照 + 备份方案实战](/posts/btrfs-snapshot-backup-guide/)），基本很少会遇到真正滚挂的场面。
 

@@ -11,9 +11,7 @@ draft: false
 lang: 'zh-CN'
 ---
 
-> ## 前言
->
-> 这篇记录从启动安装盘到跑通 ArchLinux 基础系统的完整步骤（UEFI + Btrfs 子卷 + GRUB），按实际敲命令的顺序整理，方便装机时对照。
+这篇记录从启动安装盘到跑通 ArchLinux 基础系统的完整步骤（UEFI + Btrfs 子卷 + GRUB），按实际敲命令的顺序整理，方便装机时对照。
 
 
 ## 1. 进入安装环境
@@ -53,10 +51,10 @@ ls /sys/firmware/efi/efivars
 
 安装过程需要联网，有线或无线选一种就行：
 
-### 4.1 有线连接
+### 有线连接
 插上网线后 DHCP 会自动拿 IP，等几秒就行。
 
-### 4.2 无线连接
+### 无线连接
 使用 `iwctl` 工具连接无线网络：
 
 ```zsh
@@ -70,7 +68,7 @@ exit  # 退出
 
 > 注意：看不到无线网卡的话，先确认硬件开关开了，再用 `rfkill unblock wifi` 解锁。
 
-### 4.3 测试网络连通性
+### 测试网络连通性
 
 ```zsh
 ping www.bilibili.com  # 测试网络连接
@@ -112,7 +110,7 @@ Server = http://mirror.lzu.edu.cn/archlinux/$repo/os/$arch  # 兰州大学
 
 ## 7. 分区和格式化（Btrfs 文件系统）
 
-### 7.1 查看磁盘情况
+### 查看磁盘情况
 
 ```zsh
 lsblk  # 显示当前分区情况
@@ -122,7 +120,7 @@ lsblk  # 显示当前分区情况
 
 识别要安装 ArchLinux 的磁盘（如 `/dev/sda` 或 `/dev/nvme0n1`）。
 
-### 7.2 使用 cfdisk 分区
+### 使用 cfdisk 分区
 
 以 `/dev/sda` 为例：
 
@@ -148,7 +146,7 @@ cfdisk /dev/sda  # 进入分区工具
 
 ![写入分区表](./images/basic-install_partition-10.B4WDaAwE.png)
 
-### 7.3 格式化分区
+### 格式化分区
 
 假设创建了以下分区：
 - `/dev/sda2`：Swap 分区
@@ -170,7 +168,7 @@ mkfs.btrfs -L myArch /dev/sda3  # 格式化Btrfs分区并命名为myArch
 
 ![格式化 Btrfs](./images/basic-install_mkbtrfs-1.CpWxbwoC.png)
 
-### 7.4 创建 Btrfs 子卷
+### 创建 Btrfs 子卷
 
 ```zsh
 mount -t btrfs -o compress=zstd /dev/sda3 /mnt  # 挂载Btrfs分区
@@ -236,7 +234,7 @@ arch-chroot /mnt  # 切换到新安装的系统
 
 ## 12. 配置系统
 
-### 12.1 设置主机名
+### 设置主机名
 
 ```zsh
 vim /etc/hostname  # 编辑主机名文件，输入主机名（如myarch）
@@ -260,7 +258,7 @@ vim /etc/hosts
 
 ![配置 hosts](./images/basic-install_set-name-and-timezone-2.CLbXR1mh.png)
 
-### 12.2 设置时区
+### 设置时区
 
 ```zsh
 ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime  # 设置上海时区
@@ -269,7 +267,7 @@ hwclock --systohc  # 同步系统时间到硬件时钟
 
 ![设置时区](./images/basic-install_set-name-and-timezone-3.BFRWq2B4.png)
 
-### 12.3 设置 Locale
+### 设置 Locale
 
 编辑 `/etc/locale.gen`，取消以下行的注释：
 - `en_US.UTF-8 UTF-8`
@@ -282,7 +280,7 @@ echo 'LANG=en_US.UTF-8' > /etc/locale.conf  # 设置默认locale
 
 ![设置 Locale](./images/basic-install_locale-1.BesWF7lc.png)
 
-### 12.4 设置 root 密码
+### 设置 root 密码
 
 ```zsh
 passwd root  # 设置root用户密码
@@ -347,8 +345,6 @@ ping www.bilibili.com  # 测试网络连接
 ```
 
 ![首次登录](./images/basic-install_last-step-2.OQfzBdal.png)
-
-## 结语
 
 到这里 ArchLinux 的基础系统已经能从硬盘正常引导并联网了。目前还只有纯命令行，下一步可以接着装 KDE 桌面、输入法和常用软件。
 
